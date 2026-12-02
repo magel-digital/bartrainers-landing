@@ -1,51 +1,110 @@
-/* Bartrainers · landing «Entrena la barra» */
+/* Bartrainers · landing */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const ease = t => 1 - Math.pow(1 - t, 3);
 
-  /* ---------- 1. Arranque: titular que entra, arco que se abre y cortes rápidos ---------- */
+  /* ---------- 1. Arranque: la escuela a través del reloj de arena ---------- */
   const hero = document.querySelector('.hero');
-  const cuts = [...document.querySelectorAll('.cuts img')];
-  const video = document.querySelector('.arch-video');
-  const startVideo = () => { if (video) video.play().catch(() => {}); };
+  const film = document.querySelector('.hero-film');
+  const wordA = document.querySelector('.hw-a');
+  const wordB = document.querySelector('.hw-b');
+  const nav = document.querySelector('.nav');
 
-  const montage = () => {
-    if (reduce || !cuts.length) { document.querySelector('.cuts')?.classList.add('done'); startVideo(); return; }
-    // Ritmo de servicio: cortes que se aceleran y rematan en el vídeo.
-    const beats = [260, 220, 190, 160, 140, 130, 120, 120, 140, 180];
-    let i = 0, t = 0;
-    beats.forEach((ms, n) => {
-      t += ms;
-      setTimeout(() => {
-        cuts.forEach(c => c.classList.remove('on'));
-        cuts[i % cuts.length].classList.add('on');
-        i++;
-        if (n === beats.length - 1) {
-          setTimeout(() => { document.querySelector('.cuts').classList.add('done'); cuts.forEach(c => c.classList.remove('on')); startVideo(); }, 380);
-        }
-      }, t);
-    });
+  // Silueta del reloj de arena del logo: lados rectos arriba y abajo y cintura estrecha.
+  // u, v en 0–1 dentro de la caja; la cintura se abre con el scroll hasta ser un rectángulo.
+  const shape = p => {
+    const W = film.clientWidth, H = film.clientHeight, mobile = W <= 700;
+    const e = ease(p);
+    const bw0 = mobile ? W * 0.56 : Math.min(W * 0.3, H * 0.55);
+    const bh0 = mobile ? H * 0.5 : H * 0.74;
+    const cy0 = mobile ? H * 0.42 : H * 0.5;
+    const bw = bw0 + (W - bw0) * e, bh = bh0 + (H - bh0) * e;
+    const cx = W / 2, cy = cy0 + (H / 2 - cy0) * e;
+    const x0 = cx - bw / 2, y0 = cy - bh / 2;
+    const waist = 0.07 + (0.5 - 0.07) * e;
+    const pts = [[0, 0], [1, 0], [1, .3], [.5 + waist, .5], [1, .7], [1, 1], [0, 1], [0, .7], [.5 - waist, .5], [0, .3]];
+    return `polygon(${pts.map(([u, v]) => `${(x0 + u * bw).toFixed(1)}px ${(y0 + v * bh).toFixed(1)}px`).join(',')})`;
   };
 
+  let lastP = -1;
+  const paint = () => {
+    if (!hero || !film) return;
+    const r = hero.getBoundingClientRect();
+    const span = Math.max(1, r.height - innerHeight);
+    const p = reduce ? 0 : clamp(-r.top / span);
+    nav?.classList.toggle('solid', r.bottom < 80);
+    if (Math.abs(p - lastP) < 0.001) return;
+    lastP = p;
+    film.style.clipPath = shape(p);
+    film.style.setProperty('--veil', (0.08 + 0.32 * p).toFixed(3));
+    const out = clamp(p / 0.55);
+    if (wordA) { wordA.style.transform = `translateX(${(-out * 12).toFixed(2)}vw)`; wordA.style.opacity = (1 - out).toFixed(3); }
+    if (wordB) { wordB.style.transform = `translateX(${(out * 12).toFixed(2)}vw)`; wordB.style.opacity = (1 - out).toFixed(3); }
+  };
+  let ticking = false;
+  const onScroll = () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; paint(); }); };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', () => { lastP = -1; onScroll(); });
+  paint();
+
+  /* Película: planos que se funden uno en otro, sin cortes secos. */
+  const clips = [...document.querySelectorAll('.hero-film .clip')];
+  let cur = -1, timer = 0, filmVisible = true;
+  const durOf = c => c.classList.contains('clip-school') ? 6500 : 2600;
+  const show = n => {
+    const next = clips[n];
+    if (!next) return;
+    try { next.currentTime = next.classList.contains('clip-school') ? 0 : 0.3; } catch {}
+    next.play().catch(() => {});
+    next.classList.add('on');
+    const prev = clips[cur];
+    if (prev && prev !== next) { prev.classList.remove('on'); setTimeout(() => { if (!prev.classList.contains('on')) prev.pause(); }, 1000); }
+    cur = n;
+    clearTimeout(timer);
+    if (!reduce) timer = setTimeout(advance, durOf(next));
+  };
+  const advance = () => {
+    if (!filmVisible) return;
+    // Salta los planos que no han podido cargar.
+    for (let k = 1; k <= clips.length; k++) {
+      const n = (cur + k) % clips.length;
+      if (!clips[n].error) { show(n); return; }
+    }
+  };
+  clips.forEach(c => c.addEventListener('error', () => { if (clips[cur] === c) advance(); }, true));
+  if (clips.length) {
+    if (reduce) { clips[0].classList.add('on'); }
+    else {
+      show(0);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([en]) => {
+          filmVisible = en.isIntersecting;
+          if (!filmVisible) { clearTimeout(timer); clips.forEach(c => c.pause()); }
+          else { clips[cur]?.play().catch(() => {}); clearTimeout(timer); timer = setTimeout(advance, 1500); }
+        }).observe(hero);
+      }
+    }
+  }
+
+  /* Titular: entra al cargar (y por seguridad a los 1,2 s aunque no lleguen fotogramas). */
   let started = false;
-  const go = () => {
-    if (started) return; started = true;
-    hero?.classList.add('ready');
-    setTimeout(montage, reduce ? 0 : 450);
-  };
+  const go = () => { if (started) return; started = true; hero?.classList.add('ready'); };
   requestAnimationFrame(() => requestAnimationFrame(go));
-  setTimeout(go, 120); // por si la pestaña está en segundo plano y no llegan los fotogramas
+  setTimeout(go, 1200);
 
   /* ---------- 2. Entradas escalonadas por sección ---------- */
   const groups = [
-    ['.pour-card', ['.card-title', '.card-line', '.pour-stage', '.pour-btn', '.pour-best']],
-    ['.method', ['.h-section', '.body', '.method-figure', '.method-steps li', '.quote']],
-    ['.stat', ['.stat-claim', '.stat-figure', '.stat-caption']],
-    ['.proof-card', ['.proof-title', '.proof-photo', '.proof-names', '.proof-note']],
-    ['.pricing', ['.plan-name', '.plan-for', '.plan-incl', '.plan-foot']],
-    ['.faq', ['.faq-title', '.tabcard']],
-    ['.cta', ['.cta-text', '.reply-card']],
-    ['.foot', ['.blocks span']],
+    ['.reto', ['.h2', '.lead', '.pour-best', '.pour-stage', '.pour-btn']],
+    ['.method', ['.h2', '.lead', '.method-figure', '.method-steps li']],
+    ['.vicente', ['.quote', '.h3', '.body', '.bars li']],
+    ['.stat', ['.stat-figure', '.h3', '.body']],
+    ['.pricing', ['.pricing-title', '.plan']],
+    ['.faq', ['.h2', 'details']],
+    ['.cta', ['.h2', '.lead', '.reply-form']],
+    ['.foot', ['.foot-logo', '.foot-twist', '.foot-grid > *']],
   ];
+  const zooms = document.querySelectorAll('.vicente-photo img, .stat-bg, .plan-photo, .cta-photo img');
   if (!reduce && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(entries => {
       entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
@@ -54,12 +113,13 @@
       const r = document.querySelector(root); if (!r) return;
       let i = 0;
       parts.forEach(sel => r.querySelectorAll(sel).forEach(el => {
-        el.setAttribute('data-rise', ''); el.style.setProperty('--i', i++); io.observe(el);
+        el.setAttribute('data-rise', ''); el.style.setProperty('--i', Math.min(i++, 8)); io.observe(el);
       }));
     });
+    zooms.forEach(img => { img.setAttribute('data-zoom', ''); io.observe(img); });
   }
 
-  /* ---------- 3. Reto free pour (lo vivo de la página) ---------- */
+  /* ---------- 3. Reto free pour ---------- */
   const btn = document.getElementById('pour-btn');
   const glass = document.querySelector('.glass');
   const liquid = document.querySelector('.liquid');
@@ -108,7 +168,7 @@
     mlOut.textContent = `${fmt(ml)} ml`;
     verdictOut.textContent = err <= 1.5 ? 'Clavado. Tienes mano de barra.'
       : err <= 4 ? (ml < TARGET ? 'Te has quedado corto. Con método, eso se clava.' : 'Te has pasado un poco. Con método, eso se clava.')
-      : (ml < TARGET ? 'Muy corto. Para eso está el gimnasio.' : 'Se te ha ido la mano. Para eso está el gimnasio.');
+      : (ml < TARGET ? 'Muy corto. Para eso está la escuela.' : 'Se te ha ido la mano. Para eso está la escuela.');
     if (best === null || err < best) { best = err; try { localStorage.setItem('bt-pour-best', String(err)); } catch {} }
     showBest();
     btn.classList.remove('pouring'); btn.textContent = 'Otra vez';
@@ -129,34 +189,33 @@
     if (best !== null) bestOut.textContent = `Tu mejor marca: ${fmt(best)} ml de error`;
   }
 
-  /* ---------- 4. Método: caos → método → reflejo, con cuadrados ---------- */
+  /* ---------- 4. Método: caos → método → reflejo ---------- */
   const svg = document.getElementById('method-svg');
   const drawMethod = () => {
     if (!svg) return;
     const vertical = innerWidth <= 700;
-    const W = vertical ? 300 : 1350, H = vertical ? 400 : 300, s = vertical ? 10 : 12, N = 140;
+    const W = vertical ? 300 : 1350, H = vertical ? 400 : 260, s = vertical ? 9 : 10, N = 140;
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const out = [];
-    const pale = ['#3a3a3a', '#5c5850'];
     for (let k = 0; k < N; k++) {
       const zone = k < 56 ? 0 : k < 92 ? 1 : 2;
       let x, y, fill;
       if (zone === 0) { // caos
         const a = rnd(), b = rnd();
         if (vertical) { x = a * (W - s); y = b * (H / 3 - s); } else { x = a * (W / 3 - s * 2); y = b * (H - s); }
-        fill = pale[k % 2];
-      } else if (zone === 1) { // método: cinta de tres de alto
+        fill = k % 2 ? '#2c2c2c' : '#454545';
+      } else if (zone === 1) { // método: una sola cinta
         const j = k - 56, col = Math.floor(j / 3), row = j % 3;
         if (vertical) { x = W / 2 - s * 1.6 + row * (s + 2); y = H / 3 + col * ((H / 3) / 12); }
         else { x = W / 3 + col * ((W / 3) / 12); y = H / 2 - s * 1.6 + row * (s + 2); }
-        fill = '#f4f1ea';
+        fill = '#f3eee5';
       } else { // reflejo: filas ordenadas
         const j = k - 92, cols = vertical ? 8 : 12, col = j % cols, row = Math.floor(j / cols);
         if (vertical) { x = 20 + col * ((W - 40) / cols); y = H * 2 / 3 + 16 + row * (s + 12); }
-        else { x = W * 2 / 3 + 20 + col * ((W / 3 - 40) / cols); y = 40 + row * (s + 24); }
-        fill = '#c9a35a';
+        else { x = W * 2 / 3 + 20 + col * ((W / 3 - 40) / cols); y = 40 + row * (s + 22); }
+        fill = '#d7b479';
       }
-      out.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${s}" height="${s}" fill="${fill}"/>`);
+      out.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${s}" height="${s}" rx="${s / 2}" fill="${fill}"/>`);
     }
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML = out.join('');
@@ -165,7 +224,7 @@
   let lastV = innerWidth <= 700;
   addEventListener('resize', () => { const v = innerWidth <= 700; if (v !== lastV) { lastV = v; drawMethod(); } });
 
-  /* ---------- 5. Tarjeta de respuesta → WhatsApp con el mensaje escrito ---------- */
+  /* ---------- 5. Formulario → WhatsApp con el mensaje escrito ---------- */
   const form = document.getElementById('reply-form');
   form?.addEventListener('submit', () => {
     const name = document.getElementById('f-name').value.trim().slice(0, 60);
