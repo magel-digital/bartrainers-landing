@@ -7,8 +7,9 @@
   /* ---------- 1. Arranque: la escuela a través del reloj de arena ---------- */
   const hero = document.querySelector('.hero');
   const film = document.querySelector('.hero-film');
-  const wordA = document.querySelector('.hw-a');
-  const wordB = document.querySelector('.hw-b');
+  const intro = document.querySelector('.intro');
+  const cross = document.querySelector('.hero-cross');
+  const foot = document.querySelector('.hero-foot');
   const nav = document.querySelector('.nav');
 
   // Silueta del reloj de arena del logo: lados rectos arriba y abajo y cintura estrecha.
@@ -16,9 +17,10 @@
   const shape = p => {
     const W = film.clientWidth, H = film.clientHeight, mobile = W <= 700;
     const e = ease(p);
-    const bw0 = mobile ? W * 0.56 : Math.min(W * 0.3, H * 0.55);
-    const bh0 = mobile ? H * 0.5 : H * 0.74;
-    const cy0 = mobile ? H * 0.42 : H * 0.5;
+    // Empieza del tamaño del reloj de la pantalla de entrada y se abre hasta llenar la pantalla.
+    const bw0 = mobile ? W * 0.5 : Math.min(W * 0.3, H * 0.34);
+    const bh0 = mobile ? H * 0.34 : H * 0.46;
+    const cy0 = mobile ? H * 0.45 : H * 0.5;
     const bw = bw0 + (W - bw0) * e, bh = bh0 + (H - bh0) * e;
     const cx = W / 2, cy = cy0 + (H / 2 - cy0) * e;
     const x0 = cx - bw / 2, y0 = cy - bh / 2;
@@ -36,11 +38,14 @@
     nav?.classList.toggle('solid', r.bottom < 80);
     if (Math.abs(p - lastP) < 0.001) return;
     lastP = p;
-    film.style.clipPath = shape(p);
-    film.style.setProperty('--veil', (0.12 + 0.43 * p).toFixed(3));
-    const out = clamp(p / 0.55);
-    if (wordA) { wordA.style.transform = `translateX(${(-out * 12).toFixed(2)}vw)`; wordA.style.opacity = (1 - out).toFixed(3); }
-    if (wordB) { wordB.style.transform = `translateX(${(out * 12).toFixed(2)}vw)`; wordB.style.opacity = (1 - out).toFixed(3); }
+    // 0–16 %: se va la pantalla del reloj · 6–56 %: el reloj se abre · 50–95 %: la frase cruza
+    const pi = clamp(p / 0.16), po = clamp((p - 0.06) / 0.5), pc = clamp((p - 0.5) / 0.45);
+    if (intro) { intro.style.opacity = (1 - pi).toFixed(3); intro.style.transform = `scale(${(1 - 0.12 * pi).toFixed(4)})`; }
+    film.style.opacity = clamp(po * 5).toFixed(3);
+    film.style.clipPath = shape(po);
+    film.style.setProperty('--veil', (0.12 + 0.43 * po).toFixed(3));
+    if (cross) cross.style.transform = `translateX(calc(${((1 - pc) * 100).toFixed(2)}vw - ${(pc * 100).toFixed(2)}%))`;
+    if (foot) { const f = clamp((p - 0.45) / 0.12); foot.style.opacity = f.toFixed(3); foot.style.pointerEvents = f > 0.5 ? '' : 'none'; }
   };
   let ticking = false;
   const onScroll = () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; paint(); }); };
@@ -91,36 +96,47 @@
   /* Titular: entra al cargar (y por seguridad a los 1,2 s aunque no lleguen fotogramas). */
   let started = false;
   // El reloj gira (entrada de la película) y, al terminar el giro, empiezan tus 60 horas.
-  const hg = document.querySelector('.hg');
-  const DRAIN = 40000, FLIP = 1300; // la arena tarda 40 s en caer; el giro, 1,3 s
-  const sandglass = () => {
-    if (!hg) return;
-    if (reduce) { hg.style.setProperty('--rot', '0deg'); hg.style.setProperty('--p', '.35'); return; }
-    // Llega boca abajo (la arena de la vuelta anterior abajo), gira y la arena cae. Como el reloj es simétrico,
-    // al acabar cada giro se endereza sin transición con la arena arriba: se ve igual y la arena siempre cae hacia abajo.
-    let rot = 180, p = 0, last = 0, running = false;
-    hg.style.setProperty('--rot', '180deg'); hg.style.setProperty('--p', '0');
-    const turn = () => {
-      running = false; hg.classList.remove('run-down');
-      rot += 180; hg.style.setProperty('--rot', rot + 'deg');
+  // Pantalla de entrada: el logo llega boca abajo, gira y funciona como un reloj de arena.
+  // La copa del logo es la arena: baja su nivel, corre por el tallo y se acumula en la parte de abajo.
+  const ig = document.querySelector('.intro-hg');
+  const igLevel = document.getElementById('ig-level'), igPile = document.getElementById('ig-pile');
+  const DRAIN = 60000, FLIP = 1600;
+  const BOWL_TOP = 8.1, BOWL_H = 12.4, PILE_BOTTOM = 37.3, PILE_H = 7.6;
+  const setSand = k => { // k: 0 copa llena, 1 vacía
+    igLevel?.setAttribute('y', (BOWL_TOP + BOWL_H * k).toFixed(3));
+    igLevel?.setAttribute('height', Math.max(0, BOWL_H * (1 - k)).toFixed(3));
+    igPile?.setAttribute('y', (PILE_BOTTOM - PILE_H * k).toFixed(3));
+    igPile?.setAttribute('height', (PILE_H * k).toFixed(3));
+  };
+  const startIntro = () => {
+    const count = () => hero?.classList.add('counting');
+    if (!ig || reduce) { if (ig) ig.style.setProperty('--rot', '0deg'); setSand(0); count(); return; }
+    let rot = 180, k = 0, last = 0, running = false;
+    setSand(0);
+    const drain = now => {
+      if (!running) return;
+      k = Math.min(1, k + Math.min(now - last, 100) / DRAIN); last = now;
+      setSand(k);
+      if (k >= 1) { running = false; ig.classList.remove('flowing'); setTimeout(flip, 1500); return; }
+      requestAnimationFrame(drain);
+    };
+    const flip = () => {
+      rot += 180; ig.style.setProperty('--rot', rot + 'deg');
       setTimeout(() => {
-        hg.style.transition = 'none';
-        rot = 0; p = 0;
-        hg.style.setProperty('--rot', '0deg'); hg.style.setProperty('--p', '0');
-        void hg.getBoundingClientRect(); hg.style.transition = '';
-        running = true; last = performance.now(); hg.classList.add('run-down'); requestAnimationFrame(step);
+        // Tras girar, lo que estaba abajo queda arriba: se recoloca derecho y lleno (con un parpadeo corto).
+        if (k >= 1) {
+          ig.style.transition = 'none'; ig.style.opacity = '0';
+          rot = 0; k = 0; ig.style.setProperty('--rot', '0deg'); setSand(0);
+          void ig.getBoundingClientRect(); ig.style.transition = ''; ig.style.opacity = '';
+        }
+        count();
+        running = true; last = performance.now(); ig.classList.add('flowing'); requestAnimationFrame(drain);
       }, FLIP);
     };
-    const step = now => {
-      if (!running) return;
-      p = Math.min(1, p + Math.min(now - last, 100) / DRAIN); last = now;
-      hg.style.setProperty('--p', p.toFixed(4));
-      if (p >= 1) { hg.classList.remove('run-down'); setTimeout(turn, 900); return; }
-      requestAnimationFrame(step);
-    };
-    turn();
+    ig.style.setProperty('--rot', '180deg');
+    setTimeout(flip, 500);
   };
-  const go = () => { if (started) return; started = true; hero?.classList.add('ready'); setTimeout(sandglass, reduce ? 0 : 1200); };
+  const go = () => { if (started) return; started = true; hero?.classList.add('ready'); startIntro(); };
 
   requestAnimationFrame(() => requestAnimationFrame(go));
   setTimeout(go, 1200);

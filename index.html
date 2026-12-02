@@ -72,24 +72,26 @@
         <source src="https://bartrainers.es/wp-content/uploads/2026/11/escuela-cocteleria-bartrainers-hero.mp4" type="video/mp4">
       </video>
     </div>
-    <h1 id="hero-title" class="hero-title">
-      <span class="hw hw-a"><span>Este puedes</span></span>
-      <span class="hw hw-b"><span>ser tú</span></span>
-    </h1>
-    <div class="hero-count">
-      <!-- El reloj de arena del logo: llega boca abajo, se da la vuelta y la arena empieza a caer -->
-      <svg class="hg" viewBox="0 0 36.2 41.73" aria-hidden="true">
+    <div class="intro">
+      <svg class="intro-mark" role="img" aria-label="Bartrainers"><use href="#wordmark"/></svg>
+      <!-- El reloj del logo: la copa es la arena. Baja el nivel de la copa, corre por el tallo y se acumula abajo. -->
+      <svg class="intro-hg" viewBox="-3 -3 42.2 47.73" aria-hidden="true">
         <defs>
-          <clipPath id="hg-top"><polygon points="4.6,4.3 31.5,4.3 31.5,11.6 26.2,19.6 18.07,21.5 9.9,19.6 4.6,11.6"/></clipPath>
-          <clipPath id="hg-bot"><polygon points="18.07,21.5 26.2,23.4 31.5,31.4 31.5,37.5 4.6,37.5 4.6,31.4 9.9,23.4"/></clipPath>
+          <clipPath id="ig-bowl"><rect id="ig-level" x="0" y="8.1" width="36.2" height="12.4"/></clipPath>
+          <clipPath id="ig-bowlzone"><rect x="0" y="7" width="36.2" height="13.5"/></clipPath>
+          <clipPath id="ig-stem"><rect x="0" y="20.4" width="36.2" height="14"/></clipPath>
+          <clipPath id="ig-bottom"><polygon points="18.07,22.4 25.6,23.8 31.2,29.3 31.9,31.4 31.9,37.3 4.2,37.3 4.2,31.4 4.9,29.3 10.5,23.8"/></clipPath>
         </defs>
-        <line class="hg-stream hg-down" x1="18.07" y1="21" x2="18.07" y2="37.5"/>
-        <g clip-path="url(#hg-top)"><rect class="hg-sand hg-top" x="0" y="6" width="36.2" height="16"/></g>
-        <g clip-path="url(#hg-bot)"><rect class="hg-sand hg-bot" x="0" y="37.5" width="36.2" height="12"/></g>
-        <path class="hg-frame" d="M33.2 39.89L32.08 39.89L18.07 39.89L4.06 39.89L2.94 39.89C2.94 39.89 2.4 39.51 2.82 39.05C3.23 38.77 3.99 38.19 4.06 37.7L4.06 31.39C4.06 30.14 4.51 28.94 5.3 28.04L9.68 23.64C10.29 23.07 10.62 22.31 10.62 21.5C10.62 20.69 10.28 19.9 9.7 19.36L5.33 14.99C4.51 14.05 4.06 12.85 4.06 11.6L4.06 4.02C3.99 3.53 3.22 2.94 2.82 2.66C2.41 2.23 2.87 1.88 2.93 1.83L4.06 1.83L18.07 1.83L32.08 1.83L33.21 1.83C33.26 1.88 33.72 2.23 33.32 2.66C32.91 2.94 32.14 3.53 32.08 4.02L32.08 11.6C32.08 12.85 31.62 14.05 30.8 14.99L26.43 19.36C25.86 19.9 25.52 20.69 25.52 21.5C25.52 22.31 25.85 23.07 26.45 23.64L30.84 28.04C31.62 28.94 32.08 30.14 32.08 31.39L32.08 37.7C32.14 38.19 32.91 38.77 33.31 39.05C33.74 39.51 33.2 39.89 33.2 39.89ZM33.77 36.88L33.77 31.39C33.77 29.74 33.17 28.14 32.08 26.89L27.64 22.44C27.36 22.17 27.21 21.85 27.21 21.5C27.21 21.15 27.36 20.83 27.62 20.58L32.04 16.15C33.17 14.86 33.77 13.27 33.77 11.61L33.77 4.84L35.73 2.51C36 2.21 36.14 1.6 36.06 1C36 .46 35.78 .07 35.51 0L.63 0C.36 .07 .14 .46 .07 1C0 1.6 .13 2.21 .4 2.51L2.36 4.84L2.36 11.61C2.36 13.27 2.96 14.86 4.1 16.15L8.52 20.58C8.78 20.83 8.92 21.15 8.92 21.5C8.92 21.85 8.78 22.17 8.5 22.44L4.06 26.89C2.96 28.14 2.36 29.74 2.36 31.39L2.36 36.88L.4 39.21C.13 39.51 0 40.12 .07 40.72C.14 41.32 .4 41.73 .71 41.73L35.43 41.73C35.73 41.73 35.99 41.32 36.06 40.72C36.14 40.12 36 39.51 35.73 39.21L33.77 36.88Z"/>
+        <g clip-path="url(#ig-bottom)"><rect id="ig-pile" class="ig-pile" x="0" y="37.3" width="36.2" height="0"/></g>
+        <path class="ig-frame" d="M33.2 39.89L32.08 39.89L18.07 39.89L4.06 39.89L2.94 39.89C2.94 39.89 2.4 39.51 2.82 39.05C3.23 38.77 3.99 38.19 4.06 37.7L4.06 31.39C4.06 30.14 4.51 28.94 5.3 28.04L9.68 23.64C10.29 23.07 10.62 22.31 10.62 21.5C10.62 20.69 10.28 19.9 9.7 19.36L5.33 14.99C4.51 14.05 4.06 12.85 4.06 11.6L4.06 4.02C3.99 3.53 3.22 2.94 2.82 2.66C2.41 2.23 2.87 1.88 2.93 1.83L4.06 1.83L18.07 1.83L32.08 1.83L33.21 1.83C33.26 1.88 33.72 2.23 33.32 2.66C32.91 2.94 32.14 3.53 32.08 4.02L32.08 11.6C32.08 12.85 31.62 14.05 30.8 14.99L26.43 19.36C25.86 19.9 25.52 20.69 25.52 21.5C25.52 22.31 25.85 23.07 26.45 23.64L30.84 28.04C31.62 28.94 32.08 30.14 32.08 31.39L32.08 37.7C32.14 38.19 32.91 38.77 33.31 39.05C33.74 39.51 33.2 39.89 33.2 39.89ZM33.77 36.88L33.77 31.39C33.77 29.74 33.17 28.14 32.08 26.89L27.64 22.44C27.36 22.17 27.21 21.85 27.21 21.5C27.21 21.15 27.36 20.83 27.62 20.58L32.04 16.15C33.17 14.86 33.77 13.27 33.77 11.61L33.77 4.84L35.73 2.51C36 2.21 36.14 1.6 36.06 1C36 .46 35.78 .07 35.51 0L.63 0C.36 .07 .14 .46 .07 1C0 1.6 .13 2.21 .4 2.51L2.36 4.84L2.36 11.61C2.36 13.27 2.96 14.86 4.1 16.15L8.52 20.58C8.78 20.83 8.92 21.15 8.92 21.5C8.92 21.85 8.78 22.17 8.5 22.44L4.06 26.89C2.96 28.14 2.36 29.74 2.36 31.39L2.36 36.88L.4 39.21C.13 39.51 0 40.12 .07 40.72C.14 41.32 .4 41.73 .71 41.73L35.43 41.73C35.73 41.73 35.99 41.32 36.06 40.72C36.14 40.12 36 39.51 35.73 39.21L33.77 36.88Z"/>
+        <path class="ig-outline" d="M24.66 31.79L18.83 28.39L18.83 20.42L27.14 11.35C27.65 10.75 27.94 9.970 27.94 9.17L27.82 8.73C27.67 8.38 27.32 8.16 26.94 8.16L24.27 8.16L21.23 11.75C21.38 12.02 21.48 12.32 21.48 12.65C21.48 13.65 20.66 14.47 19.65 14.47C18.65 14.47 17.84 13.65 17.84 12.65C17.84 11.64 18.65 10.82 19.65 10.82C19.83 10.82 19.98 10.85 20.130 10.90L22.45 8.16L18.07 8.16L9.19 8.16C8.81 8.16 8.47 8.38 8.32 8.73L8.20 9.17C8.20 9.97 8.48 10.75 9.01 11.35L17.31 20.42L17.31 28.39L11.48 31.79C11.09 32 10.9 32.43 11 32.86C11.1 33.28 11.48 33.58 11.92 33.58L18.07 33.58L24.21 33.58C24.66 33.58 25.03 33.28 25.13 32.86C25.24 32.43 25.05 32 24.66 31.79Z" clip-path="url(#ig-bowlzone)"/>
+        <path class="ig-cup" d="M24.66 31.79L18.83 28.39L18.83 20.42L27.14 11.35C27.65 10.75 27.94 9.970 27.94 9.17L27.82 8.73C27.67 8.38 27.32 8.16 26.94 8.16L24.27 8.16L21.23 11.75C21.38 12.02 21.48 12.32 21.48 12.65C21.48 13.65 20.66 14.47 19.65 14.47C18.65 14.47 17.84 13.65 17.84 12.65C17.84 11.64 18.65 10.82 19.65 10.82C19.83 10.82 19.98 10.85 20.130 10.90L22.45 8.16L18.07 8.16L9.19 8.16C8.81 8.16 8.47 8.38 8.32 8.73L8.20 9.17C8.20 9.97 8.48 10.75 9.01 11.35L17.31 20.42L17.31 28.39L11.48 31.79C11.09 32 10.9 32.43 11 32.86C11.1 33.28 11.48 33.58 11.92 33.58L18.07 33.58L24.21 33.58C24.66 33.58 25.03 33.28 25.13 32.86C25.24 32.43 25.05 32 24.66 31.79Z" clip-path="url(#ig-bowl)"/>
+        <path class="ig-cup" d="M24.66 31.79L18.83 28.39L18.83 20.42L27.14 11.35C27.65 10.75 27.94 9.970 27.94 9.17L27.82 8.73C27.67 8.38 27.32 8.16 26.94 8.16L24.27 8.16L21.23 11.75C21.38 12.02 21.48 12.32 21.48 12.65C21.48 13.65 20.66 14.47 19.65 14.47C18.65 14.47 17.84 13.65 17.84 12.65C17.84 11.64 18.65 10.82 19.65 10.82C19.83 10.82 19.98 10.85 20.130 10.90L22.45 8.16L18.07 8.16L9.19 8.16C8.81 8.16 8.47 8.38 8.32 8.73L8.20 9.17C8.20 9.97 8.48 10.75 9.01 11.35L17.31 20.42L17.31 28.39L11.48 31.79C11.09 32 10.9 32.43 11 32.86C11.1 33.28 11.48 33.58 11.92 33.58L18.07 33.58L24.21 33.58C24.66 33.58 25.03 33.28 25.13 32.86C25.24 32.43 25.05 32 24.66 31.79Z" clip-path="url(#ig-stem)"/>
+        <line class="ig-flow" x1="18.07" y1="20.8" x2="18.07" y2="28.2"/>
       </svg>
-      <p class="hc-label"><b>60 horas.</b> Es lo que te queda para trabajar donde quieras y vivir la vida que sueñas.</p>
+      <p class="intro-line"><b>60 horas</b> te separan de trabajar donde quieras y vivir la vida que sueñas.</p>
     </div>
+    <h1 id="hero-title" class="hero-cross">Este serás tú <span>cuando acabes nuestro curso</span></h1>
     <div class="hero-foot">
       <p class="hero-lead">El único curso del mundo enfocado 100% en la práctica: 60 horas en tu propia barra, en Gràcia, Barcelona, para trabajar en los mejores bares del mundo.</p>
       <a class="btn btn-cream" href="#prueba" data-lead="arranque">Reserva tu clase de prueba gratis</a>
@@ -106,6 +108,7 @@
     <li><b>Te da miedo</b> irte sin saber hacer nada ni hablar el idioma.</li>
   </ul>
   <p class="problema-turn">Te tendemos la mano. Con una técnica impecable, la barra te lleva a cualquier parte.</p>
+  <a class="btn btn-cream problema-cta" href="#prueba" data-lead="camino">Empieza con una clase gratis</a>
 </section>
 
 <!-- 3. TU PRIMER EJERCICIO: free pour a dos manos -->
@@ -143,7 +146,9 @@
     <p class="lead">El Sistema Bartrainers ordena tu estación y tus gestos. No es correr más: es moverte menos y mejor, hasta que la técnica te sale sin pensar.</p>
   </div>
   <div class="method-figure">
-    <svg class="method-svg" id="method-svg" role="img" aria-label="Muchos movimientos sueltos se ordenan en una sola línea y salen como filas precisas"></svg>
+    <figure><img src="https://bartrainers.es/wp-content/uploads/2026/10/estacion-cocteleria-acero-inoxidable-barquitecto-683x1024.webp" alt="Estación de coctelería de acero inoxidable de la escuela" width="683" height="1024" loading="lazy"><figcaption>Tu propia estación, ordenada como una barra de verdad.</figcaption></figure>
+    <figure><img src="https://bartrainers.es/wp-content/uploads/2026/10/sistema-bartrainers-jigger-medida-cocteleria-683x1024.webp" alt="Medida con jigger en la escuela" width="683" height="1024" loading="lazy"><figcaption>Cada medida, comprobada con jigger y pour test.</figcaption></figure>
+    <figure><img src="https://bartrainers.es/wp-content/uploads/2026/10/repeticion-ejercicios-curso-coctelero-683x1024.webp" alt="Alumno repitiendo un ejercicio de coctelería" width="683" height="1024" loading="lazy"><figcaption>Repetición hasta que el gesto sale solo.</figcaption></figure>
   </div>
   <ul class="pillars">
     <li><strong>En cualquier idioma</strong><span>La técnica no necesita traducción. Un bartender rápido y preciso tiene valor en cualquier barra del mundo.</span></li>
@@ -173,6 +178,7 @@
   <div class="app-text">
     <h2 id="app-title" class="h2">La teoría, en tu móvil</h2>
     <p class="lead">El único curso del mundo enfocado 100% en la práctica. Todo lo que se estudia está en la app de Bartrainers, así que en la escuela solo haces barra. Y la app sigue contigo cuando terminas.</p>
+    <a class="btn btn-black" href="#prueba" data-lead="app">Pruébalo en una clase gratis</a>
   </div>
   <ul class="app-list">
     <li><b>Recetario</b>Los cócteles del curso con sus medidas, su técnica y su vaso.</li>
@@ -196,6 +202,7 @@
     </blockquote>
     <h2 id="vicente-title" class="h3">Vicente Paulos, tu entrenador</h2>
     <p class="body">Creó el método en 2009 para que nadie tenga que aprender a golpes en pleno servicio. Entrenador de los campeones de Europa de World Class 2015, profesor del Bar Master de la Cámara de Comercio de Madrid y diseñador de más de 40 barras.</p><!-- taste-skill-ignore: World Class es el nombre de la competición -->
+    <a class="btn btn-line" href="#prueba" data-lead="vicente">Entrena con su método: clase gratis</a>
   </div>
 </section>
 
@@ -221,13 +228,26 @@
 
 <!-- 7. CURSOS -->
 <section class="pricing" id="cursos" aria-labelledby="cursos-title">
-  <h2 id="cursos-title" class="h2 pricing-title">Dos cursos, tu fecha</h2>
+  <h2 id="cursos-title" class="h2 pricing-title">Dos cursos, punto por punto</h2>
   <div class="plans">
     <article class="plan plan-blue">
       <img class="plan-photo" src="https://bartrainers.es/wp-content/uploads/2026/10/curso-cocteleria-principiante-683x1024.webp" alt="Alumna aprendiendo a usar la coctelera" width="683" height="1024" loading="lazy">
       <h3 class="plan-name">Inicial</h3>
       <p class="plan-for">Para empezar desde cero y trabajar detrás de una barra.</p>
-      <p class="plan-incl">60 horas en tu propia estación. Técnica, free pour, cócteles internacionales y trabajo contra reloj. Bolsa de trabajo y vídeo currículum al terminar.</p>
+      <p class="plan-incl">60 horas de práctica en tu propia estación, en el turno que elijas. Postura, medidas, organización de barra y los cócteles más pedidos del mundo.</p>
+      <ul class="plan-learn"><li>Moverte con ergonomía, sin lesionarte</li><li>Medir con jigger y free pour en oz, ml y cl</li><li>Organizarte para atender varios focos</li><li>Build &amp; stir, shake, stir y throwing</li></ul>
+      <details class="plan-prog"><summary>Programa completo: 7 bloques</summary>
+        <ol>
+          <li>Posicionamiento y agarre básico — Cómo colocarte detrás de la barra · Coger una botella de cuello largo · El agarre perfecto con ambas manos</li>
+          <li>Jigger y medidas — Práctica con agua · Conteo con metrónomo y cronómetro · Tabla de medidas en oz, ml y cl · Pour test</li>
+          <li>Foco de atención y multitasking — Medir mientras haces otra acción · Todas las maneras de usar el jigger · Slice y bounce</li>
+          <li>Dos botellas y pour doble — Medidas con dos botellas a la vez · Cuándo trabajar con pour doble</li>
+          <li>Organización de barra y fichas técnicas — Organizar la barra · Leer una ficha técnica · Rutinas de cócteles · De una a cuatro copas a la vez</li>
+          <li>Build &amp; stir y agarres cortos — Directos y removidos más famosos · Agarre de cuello corto · Agarre OK pour</li>
+          <li>Shake, stir y throwing — Shake light, medium y hard · Cócteles agitados y removidos · Throwing básico</li>
+        </ol>
+      </details>
+      <p class="plan-gets"><b>Incluye:</b> dossier de recetas, abridor Bartrainers, pour test y diploma.</p>
       <div class="plan-foot">
         <p class="plan-price">850&nbsp;€<small>Curso completo, 60 horas</small></p>
         <a class="btn btn-cream" href="#prueba" data-lead="inicial">Prueba gratis</a>
@@ -237,7 +257,21 @@
       <img class="plan-photo" src="https://bartrainers.es/wp-content/uploads/2026/10/curso-cocteleria-barman-avanzado-683x1024.webp" alt="Bartender avanzado preparando un cóctel" width="683" height="1024" loading="lazy">
       <h3 class="plan-name">Avanzado</h3>
       <p class="plan-for">Para quien ya trabaja y quiere el nivel de las mejores barras.</p>
-      <p class="plan-incl">60 horas de entrenamiento: multitarea, precisión, velocidad y servicio bajo presión. Empiezas cuando quieras.</p>
+      <p class="plan-incl">60 horas para el nivel de las barras con más volumen: agarres dobles, movimientos eficientes y comandas de varios cócteles a la vez.</p>
+      <ul class="plan-learn"><li>Agarres con dos y tres botellas</li><li>Mecánica: tu cuerpo mide por ti</li><li>Pour largo y throwing avanzado</li><li>Comandas de hasta cuatro cócteles a la vez</li></ul>
+      <details class="plan-prog"><summary>Programa completo: 8 bloques</summary>
+        <ol>
+          <li>Prueba de nivel — Pour test · Recetas</li>
+          <li>Agarres dobles y triples — Doble con una mano · Tres botellas con dos manos · Flip con dos y tres botellas</li>
+          <li>Mecánica — Un movimiento para cada medida, con una y con dos manos</li>
+          <li>Pour doble y power pour — Pour doble en L · Power pour cruzado · Dos botellas en V cruzado</li>
+          <li>Agarres de cítricos y Boston — Lima, limón y azúcar con tres botellas · Close open con cuatro Boston</li>
+          <li>Multicóctel — Comandas de 2, 3 y 4 cócteles a la vez, y +1</li>
+          <li>Pour largo — Pour largo 1-7 · De botellín en shaker · Con jigger, circular y cruzado</li>
+          <li>Throwing avanzado — Throwing lateral · Throwing con vuelta</li>
+        </ol>
+      </details>
+      <p class="plan-gets"><b>Incluye:</b> estación individual, certificado, camiseta de la excelencia y bolsa de trabajo.</p>
       <div class="plan-foot">
         <p class="plan-price">950&nbsp;€<small>Curso completo, 60 horas</small></p>
         <a class="btn btn-line" href="#prueba" data-lead="avanzado">Prueba gratis</a>
