@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script>document.documentElement.classList.add('js')</script>
+<noscript><style>.lead-form{display:none}</style></noscript>
 </head>
 <body>
 <!-- Logo de la marca (manual, restyle): reloj de arena + BARTRAINERS. Se usa con <use>. -->
@@ -46,18 +47,19 @@
   <nav aria-label="Principal">
     <a href="#reto">Reto</a>
     <a href="#metodo">Método</a>
-    <a href="#alumnos">Alumnos</a>
+    <a href="#empresas">Empresas</a>
     <a href="#cursos">Cursos</a>
-    <a class="btn btn-line nav-cta" href="#prueba">Clase gratis</a>
+    <a class="btn btn-line nav-cta" href="#prueba" data-lead="menu">Clase gratis</a>
   </nav>
 </header>
 
 <main id="main">
 
-<!-- StoryBrand: el futuro alumno es el héroe; Bartrainers, su guía.
-     Héroe → problema → lo prueba (reto) → guía (Vicente) → método → éxito («Este puedes ser tú») → plan → cursos → llamada. -->
+<!-- Recorrido (StoryBrand, ver Cerebro: proyectos/bartrainers/storybrand.md):
+     giro y cuenta atrás → el camino → tu primer ejercicio (a dos manos) → el método → tu guía → tu plan → cursos → empresas → preguntas → tu turno.
+     Objetivo: captar leads. Todos los botones «Clase gratis» abren el mismo formulario. -->
 
-<!-- 1. HÉROE: tú, detrás de la barra, visto a través del reloj de arena; al bajar, se abre entero -->
+<!-- 1. EL GIRO: el reloj gira, empieza tu cuenta atrás y se ve la técnica a través del reloj de arena -->
 <section class="hero" id="top" aria-labelledby="hero-title">
   <div class="hero-stage">
     <div class="hero-film" aria-hidden="true">
@@ -78,51 +80,89 @@
       </video>
     </div>
     <h1 id="hero-title" class="hero-title">
-      <span class="hw hw-a"><span>Entrena</span></span>
-      <span class="hw hw-b"><span>la barra</span></span>
+      <span class="hw hw-a"><span>Este puedes</span></span>
+      <span class="hw hw-b"><span>ser tú</span></span>
     </h1>
+    <p class="hero-count" aria-hidden="true"><span class="hc-time">60:00:00</span><span class="hc-label">Tu cuenta atrás empieza hoy</span></p>
     <div class="hero-foot">
-      <p class="hero-lead">Tú detrás de la barra, rápido y sin pensar. Escuela de coctelería en Gràcia, Barcelona, con tu propia estación y el día de inicio que elijas.</p>
-      <a class="btn btn-cream" href="#prueba">Reserva tu clase de prueba gratis</a>
+      <p class="hero-lead">Trabajar en los mejores bares del mundo, con la mejor técnica. Escuela de coctelería en Gràcia, Barcelona: 60 horas en tu propia barra.</p>
+      <a class="btn btn-cream" href="#prueba" data-lead="arranque">Reserva tu clase de prueba gratis</a>
     </div>
   </div>
 </section>
 
-<!-- 2. EL PROBLEMA: fuera, dentro y en el fondo -->
+<!-- 2. EL CAMINO: de dónde parte el héroe -->
 <section class="problema" aria-labelledby="problema-title">
-  <h2 id="problema-title" class="h2">En servicio no se aprende</h2>
+  <h2 id="problema-title" class="h2">Aquí empieza el camino</h2>
   <ul class="problema-list">
-    <li><b>En la barra,</b> las comandas se acumulan y nadie te espera.</li>
-    <li><b>En tu cabeza,</b> no sabes por dónde empezar y te bloqueas.</li>
-    <li><b>En el fondo,</b> nadie debería aprender equivocándose delante del cliente.</li>
+    <li><b>No sabes</b> qué hacer con tu vida.</li>
+    <li><b>Quieres</b> ver mundo y vivir algo más interesante.</li>
+    <li><b>Te da miedo</b> irte sin saber hacer nada ni hablar el idioma.</li>
   </ul>
-  <p class="problema-turn">Por eso se entrena antes, en una barra que es solo tuya.</p>
+  <p class="problema-turn">Te tendemos la mano. Con una técnica impecable, la barra te lleva a cualquier parte.</p>
 </section>
 
-<!-- 3. PRUÉBALO: reto de free pour, sobre el azul de la marca -->
+<!-- 3. TU PRIMER EJERCICIO: free pour a dos manos -->
 <section class="reto" id="reto" aria-labelledby="reto-title">
   <div class="reto-text">
-    <h2 id="reto-title" class="h2">Sirve 30&nbsp;ml a ojo</h2>
-    <p class="lead">Sin medidor. Mantén pulsado y suelta cuando creas que llegas. Es el primer ejercicio que hacemos en la escuela.</p>
-    <p class="pour-best" id="pour-best">En clase se entrena hasta que sale solo.</p>
+    <h2 id="reto-title" class="h2">Sirve a dos manos</h2>
+    <p class="lead">Dos botellas, 30&nbsp;ml en cada vaso y sin medidor. Mantén pulsados los dos botones a la vez y suelta cada uno cuando creas que llegas. En el móvil, con los pulgares; en el ordenador, con las teclas F y J.</p>
+    <p class="pour-best" id="pour-best">El free pour es de lo primero que se entrena en la escuela.</p>
+    <a class="btn btn-line reto-cta" href="#prueba" data-lead="reto" hidden>Aprende a clavarlo: clase gratis</a>
   </div>
   <div class="reto-play">
-    <div class="pour-stage">
-      <div class="glass" aria-hidden="true">
-        <div class="liquid"></div>
-        <div class="target"><span>30 ml</span></div>
+    <div class="pour-pair">
+      <div class="pour-side" data-side="0">
+        <div class="glass" aria-hidden="true"><div class="liquid"></div><div class="target"><span>30</span></div></div>
+        <output class="pour-ml" aria-live="polite">— ml</output>
       </div>
-      <output class="pour-read" id="pour-read" aria-live="polite">
-        <span class="pour-ml">— ml</span>
-        <span class="pour-verdict">Tu turno.</span>
-      </output>
+      <div class="pour-side" data-side="1">
+        <div class="glass" aria-hidden="true"><div class="liquid"></div><div class="target"><span>30</span></div></div>
+        <output class="pour-ml" aria-live="polite">— ml</output>
+      </div>
     </div>
-    <button class="btn btn-cream btn-block pour-btn" id="pour-btn" type="button">Mantén para servir</button>
-    <noscript><p class="lead">El reto necesita JavaScript. En la clase de prueba lo haces con una botella de verdad.</p></noscript>
+    <p class="pour-verdict" aria-live="polite">Tu turno.</p>
+    <div class="pour-btns">
+      <button class="btn btn-cream pour-btn" type="button" data-side="0" aria-label="Botella izquierda: mantén para servir (tecla F)">Izquierda<small>F</small></button>
+      <button class="btn btn-cream pour-btn" type="button" data-side="1" aria-label="Botella derecha: mantén para servir (tecla J)">Derecha<small>J</small></button>
+    </div>
+    <noscript><p class="lead">El reto necesita JavaScript. En la clase de prueba lo haces con botellas de verdad.</p></noscript>
   </div>
 </section>
 
-<!-- 4. EL GUÍA: Vicente -->
+<!-- 4. EL MÉTODO: la estructura completa -->
+<section class="method" id="metodo" aria-labelledby="metodo-title">
+  <div class="method-head">
+    <h2 id="metodo-title" class="h2">Muévete menos</h2>
+    <p class="lead">El Sistema Bartrainers ordena tu estación y tus gestos. No es correr más: es moverte menos y mejor, hasta que la técnica te sale sin pensar.</p>
+  </div>
+  <div class="method-figure">
+    <svg class="method-svg" id="method-svg" role="img" aria-label="Muchos movimientos sueltos se ordenan en una sola línea y salen como filas precisas"></svg>
+  </div>
+  <ul class="pillars">
+    <li><strong>En cualquier idioma</strong><span>La técnica no necesita traducción. Un bartender rápido y preciso tiene valor en cualquier barra del mundo.</span></li>
+    <li><strong>Sin dejarte el cuerpo</strong><span>Ergonomía y economía de movimiento: más rápido moviéndote menos, sin cargar muñecas ni espalda. Cada semana, más fuerte y más capaz.</span></li>
+    <li><strong>Como un gimnasio</strong><span>Tu estación y tu horario. Vienes cuando puedes y avanzas tan rápido como quieras.</span></li>
+    <li><strong>Un camino marcado</strong><span>Avanzas por objetivos: no pasas al siguiente ejercicio hasta dominar el anterior. Siempre sabes cómo seguir creciendo.</span></li>
+    <li><strong>Contigo después</strong><span>Al terminar entras en la bolsa de trabajo y la escuela sigue siendo tu sitio para volver a entrenar, por ejemplo la carta de tu local.</span></li>
+  </ul>
+  <div class="ritmo" aria-labelledby="ritmo-title">
+    <div class="ritmo-q">
+      <h3 id="ritmo-title" class="h3">¿Cuántas horas a la semana puedes venir?</h3>
+      <label class="ritmo-range"><span class="sr">Horas a la semana</span>
+        <input id="ritmo-h" type="range" min="3" max="30" step="3" value="15">
+      </label>
+      <p class="ritmo-h">Si vienes <output id="ritmo-hout">15</output> horas a la semana, las 60 horas del curso caben en</p>
+    </div>
+    <div class="ritmo-a">
+      <p class="ritmo-big"><output id="ritmo-w">4</output><span id="ritmo-wl">semanas</span></p>
+      <p class="ritmo-end" id="ritmo-end">Las 60 horas del curso, a tu ritmo.</p>
+      <a class="btn btn-cream" href="#prueba" data-lead="ritmo" id="ritmo-cta">Quiero empezar</a>
+    </div>
+  </div>
+</section>
+
+<!-- 5. TU GUÍA: Vicente -->
 <section class="vicente" aria-labelledby="vicente-title">
   <figure class="vicente-photo">
     <img src="https://bartrainers.es/wp-content/uploads/2026/10/escuela-cocteleria-vicente-paulos-online.webp"
@@ -133,79 +173,25 @@
       <p>«El secreto no está en moverse más, sino en moverse menos y mejor.»</p>
     </blockquote>
     <h2 id="vicente-title" class="h3">Vicente Paulos, tu entrenador</h2>
-    <p class="body">Creó el método para que nadie tenga que aprender en pleno servicio. Más de 40 barras diseñadas. Entrenador de los campeones de Europa de World Class 2015, profesor del Bar Master de la Cámara de Comercio de Madrid y del CETT de Barcelona, y creador de ShakeAttack.</p><!-- taste-skill-ignore: World Class es el nombre de la competición -->
+    <p class="body">Creó el método en 2009 para que nadie tenga que aprender a golpes en pleno servicio. Entrenador de los campeones de Europa de World Class 2015, profesor del Bar Master de la Cámara de Comercio de Madrid y diseñador de más de 40 barras.</p><!-- taste-skill-ignore: World Class es el nombre de la competición -->
     <ul class="bars" aria-label="Algunas barras diseñadas por Vicente">
       <li>Paradiso</li><li>El Doble</li><li>Solange</li><li>Boutique Bar</li><li>Niño Viejo</li><li>Alegra</li><li>Parodia</li><li>Hotel Heart Ibiza</li>
     </ul>
   </div>
 </section>
 
-<!-- 5. EL MÉTODO: moverse menos -->
-<section class="method" id="metodo" aria-labelledby="metodo-title">
-  <div class="method-head">
-    <h2 id="metodo-title" class="h2">Muévete menos</h2>
-    <p class="lead">El Sistema Bartrainers ordena tu estación y tus gestos: economía de movimiento, ergonomía y repetición. Avanzas por objetivos, no por horas: no pasas al siguiente ejercicio hasta que dominas el anterior.</p>
-  </div>
-  <div class="method-figure">
-    <svg class="method-svg" id="method-svg" role="img" aria-label="Muchos movimientos sueltos se ordenan en una sola línea y salen como filas precisas"></svg>
-  </div>
-  <ol class="method-steps">
-    <li><strong>Caos</strong><span>El primer día: botellas en cualquier sitio, diez gestos para un cóctel.</span></li>
-    <li><strong>Método</strong><span>Tu barra a medida, cada cosa en su sitio y cada gesto contado.</span></li>
-    <li><strong>Reflejo</strong><span>Rápido, preciso y elegante, sin pensar y sin lesiones.</span></li>
-  </ol>
-</section>
-
-<!-- 6. EL ÉXITO: el logo gira, el reloj cuenta y aparece un alumno de verdad trabajando.
-     YouTube (nocookie) solo se carga al pulsar. El reloj lee el tiempo real del reproductor. -->
-<section class="tu" id="alumnos" aria-labelledby="tu-title">
-  <div class="tu-text">
-    <h2 id="tu-title" class="h2">Este puedes ser tú</h2>
-    <p class="lead">Al terminar el curso, cada alumno graba su vídeo currículum detrás de la barra de la escuela. Gira el reloj y mira cómo trabaja: el reloj cuenta el tiempo del vídeo.</p>
-    <ul class="tu-pick" aria-label="Elige un alumno">
-      <li><button type="button" class="pick" data-yt="E-Lj_PwfFlo" data-name="César" aria-pressed="true">César<small>5:53</small></button></li>
-      <li><button type="button" class="pick" data-yt="x2hCF4nAFXw" data-name="Nacho" aria-pressed="false">Nacho<small>6:09</small></button></li>
-      <li><button type="button" class="pick" data-yt="r8EFG-fPF1I" data-name="Héctor" aria-pressed="false">Héctor<small>5:47</small></button></li>
-      <li><button type="button" class="pick" data-yt="o8coY4TNPcM" data-name="Aroa" aria-pressed="false">Aroa<small>5:33</small></button></li>
-    </ul>
-    <a class="tu-more" href="https://www.youtube.com/channel/UCVq2Cdi0vMRSHsj0AECREvA/videos">Ver más de 40 en YouTube</a>
-  </div>
-  <div class="tu-stage">
-    <img class="tu-poster" src="https://i.ytimg.com/vi/E-Lj_PwfFlo/hqdefault.jpg" alt="César detrás de la barra de la escuela" width="480" height="360" loading="lazy">
-    <div class="tu-film"></div>
-    <button class="tu-go" type="button" aria-label="Girar el reloj y ver el vídeo de César">
-      <svg class="tu-glass" viewBox="0 0 36.2 41.73" aria-hidden="true"><use href="#hourglass"/></svg>
-      <span class="tu-go-label">Gira el reloj</span>
-    </button>
-  </div>
-  <p class="tu-clock" aria-hidden="true"><span class="tu-name">César</span><span class="tu-time">0:00</span></p>
-  <p class="tu-note">Al pulsar se carga el vídeo desde YouTube.</p>
-</section>
-
-<!-- 7. 60 horas detrás de tu barra -->
-<section class="stat" aria-labelledby="stat-title">
-  <img class="stat-bg" src="https://bartrainers.es/wp-content/uploads/2026/10/alumnos-curso-bartender-practica-barra-683x1024.webp" alt="" width="683" height="1024" loading="lazy">
-  <div class="stat-inner">
-    <p class="stat-figure" aria-hidden="true">60<span>h</span></p>
-    <div>
-      <h2 id="stat-title" class="h3">Sesenta horas en tu barra</h2>
-      <p class="body">Cada curso son 60 horas, 3 al día de lunes a viernes, detrás de una estación de coctelería solo para ti. Empiezas el día que elijas.</p>
-    </div>
-  </div>
-</section>
-
-<!-- 8. EL PLAN: tres pasos, sobre el crema de la marca -->
+<!-- 6. TU PLAN: tres pasos, sobre el crema de la marca -->
 <section class="plan3" aria-labelledby="plan3-title">
   <h2 id="plan3-title" class="h2">Tres pasos hasta tu barra</h2>
   <ol class="plan3-list">
-    <li><span class="p3n" aria-hidden="true">1</span><h3>Prueba una clase gratis</h3><p>Vienes a la escuela, te pones detrás de una barra y entrenas con un profesor. Sin compromiso.</p></li>
-    <li><span class="p3n" aria-hidden="true">2</span><h3>Entrena 60 horas</h3><p>En tu propia estación, a tu ritmo y desde el día que elijas. No avanzas hasta dominar cada ejercicio.</p></li>
-    <li><span class="p3n" aria-hidden="true">3</span><h3>Graba tu vídeo y trabaja</h3><p>Tu vídeo currículum en la barra de la escuela y la bolsa de trabajo de Bartrainers, nacional e internacional.</p></li>
+    <li><span class="p3n" aria-hidden="true">1</span><h3>Prueba una clase gratis</h3><p>Descubre si la barra es lo tuyo: te pones detrás de una estación con un profesor. Sin compromiso.</p></li>
+    <li><span class="p3n" aria-hidden="true">2</span><h3>Entrena a tu ritmo</h3><p>60 horas en tu propia estación, en tu horario, por objetivos y sin lesiones.</p></li>
+    <li><span class="p3n" aria-hidden="true">3</span><h3>Sal al mundo</h3><p>Con tu vídeo currículum, la bolsa de trabajo nacional e internacional y la escuela detrás.</p></li>
   </ol>
-  <a class="btn btn-black" href="#prueba">Empieza por la clase gratis</a>
+  <a class="btn btn-black" href="#prueba" data-lead="plan">Empieza por la clase gratis</a>
 </section>
 
-<!-- 9. CURSOS -->
+<!-- 7. CURSOS -->
 <section class="pricing" id="cursos" aria-labelledby="cursos-title">
   <h2 id="cursos-title" class="h2 pricing-title">Dos cursos, tu fecha</h2>
   <div class="plans">
@@ -216,23 +202,38 @@
       <p class="plan-incl">60 horas en tu propia estación. Técnica, free pour, cócteles internacionales y trabajo contra reloj. Bolsa de trabajo y vídeo currículum al terminar.</p>
       <div class="plan-foot">
         <p class="plan-price">850&nbsp;€<small>Curso completo, 60 horas</small></p>
-        <a class="btn btn-cream" href="#prueba">Prueba gratis</a>
+        <a class="btn btn-cream" href="#prueba" data-lead="inicial">Prueba gratis</a>
       </div>
     </article>
     <article class="plan plan-cream">
       <img class="plan-photo" src="https://bartrainers.es/wp-content/uploads/2026/10/curso-cocteleria-barman-avanzado-683x1024.webp" alt="Bartender avanzado preparando un cóctel" width="683" height="1024" loading="lazy">
       <h3 class="plan-name">Avanzado</h3>
-      <p class="plan-for">Para quien ya trabaja y quiere velocidad.</p>
-      <p class="plan-incl">60 horas de entrenamiento: multitarea, precisión y servicio bajo presión. Sin grupos de fechas fijas: empiezas cuando quieras.</p>
+      <p class="plan-for">Para quien ya trabaja y quiere el nivel de las mejores barras.</p>
+      <p class="plan-incl">60 horas de entrenamiento: multitarea, precisión, velocidad y servicio bajo presión. Empiezas cuando quieras.</p>
       <div class="plan-foot">
         <p class="plan-price">950&nbsp;€<small>Curso completo, 60 horas</small></p>
-        <a class="btn btn-line" href="#prueba">Prueba gratis</a>
+        <a class="btn btn-line" href="#prueba" data-lead="avanzado">Prueba gratis</a>
       </div>
     </article>
   </div>
 </section>
 
-<!-- 10. PREGUNTAS -->
+<!-- 8. EMPRESAS (adelanto; tendrá su propia página) -->
+<section class="empresas" id="empresas" aria-labelledby="empresas-title">
+  <div class="empresas-text">
+    <h2 id="empresas-title" class="h2">Para bares y hoteles</h2>
+    <p class="lead">Formamos a tu equipo con el mismo método, diseñamos tu barra para trabajar más rápido y te ayudamos a encontrar bartenders.</p>
+  </div>
+  <ul class="empresas-list">
+    <li>Formación de equipos</li>
+    <li>Diseño de barras Barquitecto</li>
+    <li>Selección de bartenders</li>
+    <li>Eventos y carta de cócteles</li>
+  </ul>
+  <a class="btn btn-line" href="#prueba" data-lead="empresa">Pide un plan para tu equipo</a>
+</section>
+
+<!-- 9. PREGUNTAS -->
 <section class="faq" aria-labelledby="faq-title">
   <h2 id="faq-title" class="h2">Lo que nos preguntan</h2>
   <div class="faq-list">
@@ -241,16 +242,16 @@
       <p>No. El curso inicial empieza desde cero. El avanzado es para quien ya trabaja y quiere ganar velocidad y precisión.</p>
     </details>
     <details name="faq">
-      <summary>¿Cuándo empiezo?</summary>
-      <p>El día que elijas. No hay grupos ni fechas fijas: cada alumno tiene su barra y su plan de ejercicios.</p>
+      <summary>¿Cuándo y a qué hora voy?</summary>
+      <p>Funciona como un gimnasio: empiezas el día que elijas y vienes en el horario que te encaje. Cuantas más horas a la semana, antes terminas.</p>
     </details>
     <details name="faq">
-      <summary>¿Puedo hacerlo más rápido?</summary>
-      <p>Sí. Haciendo 3 horas diarias, cada curso se completa en dos o tres semanas.</p>
+      <summary>¿Y si no hablo bien el idioma?</summary>
+      <p>La técnica se entiende sin palabras. Entrenamos para que tu forma de trabajar hable por ti en cualquier barra.</p>
     </details>
     <details name="faq">
       <summary>¿Y cuando termino?</summary>
-      <p>Entras en la bolsa de trabajo de Bartrainers, nacional e internacional, y puedes grabar un vídeo currículum en la escuela.</p>
+      <p>Grabas tu vídeo currículum, entras en la bolsa de trabajo de Bartrainers, nacional e internacional, y puedes volver a la escuela a seguir entrenando.</p>
     </details>
     <details name="faq">
       <summary>¿Cómo es la clase gratis?</summary>
@@ -259,22 +260,61 @@
   </div>
 </section>
 
-<!-- 11. LLAMADA: lo que está en juego -->
+<!-- 10. TU TURNO: el reloj se da la vuelta y el formulario -->
 <section class="cta" id="prueba" aria-labelledby="cta-title">
-  <figure class="cta-photo">
-    <img src="https://bartrainers.es/wp-content/uploads/2026/10/bartender-escuela-cocteleria-bartrainers-barcelona-683x1024.webp" alt="Bartender en la escuela Bartrainers de Barcelona" width="683" height="1024" loading="lazy">
-  </figure>
+  <div class="cta-clock">
+    <img class="cta-bg" src="https://bartrainers.es/wp-content/uploads/2026/10/bartender-escuela-cocteleria-bartrainers-barcelona-683x1024.webp" alt="Bartender sirviendo en la escuela Bartrainers de Barcelona" width="683" height="1024" loading="lazy">
+    <svg class="cta-glass" viewBox="0 0 36.2 41.73" aria-hidden="true"><use href="#hourglass"/></svg>
+    <p class="cta-elapsed">Llevas <b id="elapsed">un rato</b> en esta página.</p>
+  </div>
   <div class="cta-box">
-    <h2 id="cta-title" class="h2">Prueba una clase gratis</h2>
-    <p class="lead">Puedes seguir aprendiendo a golpes en pleno servicio o llegar a tu próxima barra sabiendo lo que haces. Ven a Carrer de la Virtut, 12, y pruébalo. Déjanos tu nombre y el día que te viene: te respondemos por WhatsApp.</p>
-    <form class="reply-form" id="reply-form" action="https://wa.me/34602669535" method="get" target="_blank">
-      <label>Nombre<input id="f-name" type="text" autocomplete="given-name" required maxlength="60"></label>
-      <label>Día que te viene<input id="f-day" type="date"></label>
-      <input type="hidden" name="text" id="f-text" value="Hola Bartrainers, quiero reservar una clase de prueba gratis.">
-      <button class="btn btn-cream btn-block" type="submit">Pedir mi clase por WhatsApp</button>
+    <h2 id="cta-title" class="h2">Tu turno</h2>
+    <p class="lead">Tu camino empieza con una clase gratis en Carrer de la Virtut, 12. Déjanos tu nombre y tu teléfono y te escribimos por WhatsApp para elegir el día.</p>
+    <noscript><p class="lead"><a class="btn btn-cream" href="https://wa.me/34602669535">Escríbenos por WhatsApp</a></p></noscript>
+    <form class="lead-form" data-source="final" method="post" novalidate>
+      <label>Nombre<input name="name" type="text" autocomplete="given-name" required maxlength="60"></label>
+      <label>Teléfono o WhatsApp<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20"></label>
+      <label>Qué te interesa
+        <select name="interest">
+          <option value="inicial">Curso inicial, desde cero</option>
+          <option value="avanzado">Curso avanzado, ya trabajo</option>
+          <option value="no-se">Aún no lo sé</option>
+          <option value="empresa">Formación para mi empresa</option>
+        </select>
+      </label>
+      <label>Día que te viene (opcional)<input name="day" type="date"></label>
+      <label class="check"><input name="consent" type="checkbox" required><span>Acepto que Bartrainers me contacte sobre la clase. <a href="https://bartrainers.es/politica-de-privacidad/" target="_blank" rel="noopener">Política de privacidad</a></span></label>
+      <p class="form-msg" aria-live="polite"></p>
+      <button class="btn btn-cream btn-block" type="submit">Reservar mi clase gratis</button>
     </form>
   </div>
 </section>
+
+<!-- Formulario rápido: lo abren todos los botones «Clase gratis» -->
+<dialog class="lead-modal" id="lead-modal" aria-labelledby="lead-modal-title">
+  <button class="lead-close" type="button" aria-label="Cerrar">×</button>
+  <h2 id="lead-modal-title" class="h3">Tu clase de prueba gratis</h2>
+  <p class="body">Déjanos tu nombre y tu teléfono. Te escribimos por WhatsApp para elegir el día.</p>
+  <form class="lead-form" data-source="ventana" method="post" novalidate>
+    <label>Nombre<input name="name" type="text" autocomplete="given-name" required maxlength="60"></label>
+    <label>Teléfono o WhatsApp<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20"></label>
+    <label>Qué te interesa
+      <select name="interest">
+        <option value="inicial">Curso inicial, desde cero</option>
+        <option value="avanzado">Curso avanzado, ya trabajo</option>
+        <option value="no-se">Aún no lo sé</option>
+        <option value="empresa">Formación para mi empresa</option>
+      </select>
+    </label>
+    <input name="day" type="hidden">
+    <label class="check"><input name="consent" type="checkbox" required><span>Acepto que Bartrainers me contacte sobre la clase. <a href="https://bartrainers.es/politica-de-privacidad/" target="_blank" rel="noopener">Política de privacidad</a></span></label>
+    <p class="form-msg" aria-live="polite"></p>
+    <button class="btn btn-cream btn-block" type="submit">Reservar mi clase gratis</button>
+  </form>
+</dialog>
+
+<!-- En el móvil, el botón siempre a mano -->
+<a class="sticky-cta" href="#prueba" data-lead="barra-movil">Clase de prueba gratis</a>
 
 </main>
 
@@ -288,7 +328,7 @@
     <ul>
       <li><a href="#reto">Reto free pour</a></li>
       <li><a href="#metodo">El método</a></li>
-      <li><a href="#alumnos">Alumnos</a></li>
+      <li><a href="#empresas">Empresas</a></li>
       <li><a href="#cursos">Cursos</a></li>
     </ul>
     <ul>

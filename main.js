@@ -89,25 +89,38 @@
 
   /* Titular: entra al cargar (y por seguridad a los 1,2 s aunque no lleguen fotogramas). */
   let started = false;
-  const go = () => { if (started) return; started = true; hero?.classList.add('ready'); };
+  // El reloj gira (entrada de la película) y, al terminar el giro, empiezan tus 60 horas.
+  const hcOut = document.querySelector('.hc-time');
+  const two = n => String(n).padStart(2, '0');
+  const countdown = () => {
+    if (!hcOut) return;
+    const t0 = performance.now(), TOTAL = 60 * 3600;
+    const tick = () => {
+      const left = Math.max(0, TOTAL - Math.floor((performance.now() - t0) / 1000));
+      const v = two(Math.floor(left / 3600)) + ':' + two(Math.floor(left / 60) % 60) + ':' + two(left % 60);
+      if (hcOut.textContent !== v) hcOut.textContent = v;
+    };
+    tick(); setInterval(tick, 250);
+  };
+  const go = () => { if (started) return; started = true; hero?.classList.add('ready'); setTimeout(countdown, reduce ? 0 : 1500); };
+
   requestAnimationFrame(() => requestAnimationFrame(go));
   setTimeout(go, 1200);
 
   /* ---------- 2. Entradas escalonadas por sección ---------- */
   const groups = [
     ['.problema', ['.h2', '.problema-list li', '.problema-turn']],
-    ['.reto', ['.h2', '.lead', '.pour-best', '.pour-stage', '.pour-btn']],
-    ['.method', ['.h2', '.lead', '.method-figure', '.method-steps li']],
-    ['.tu', ['.h2', '.lead', '.tu-pick li', '.tu-more', '.tu-stage']],
+    ['.reto', ['.h2', '.lead', '.pour-best', '.pour-pair', '.pour-btns']],
+    ['.method', ['.h2', '.lead', '.method-figure', '.pillars li', '.ritmo']],
     ['.vicente', ['.quote', '.h3', '.body', '.bars li']],
-    ['.stat', ['.stat-figure', '.h3', '.body']],
     ['.plan3', ['.h2', '.plan3-list li', '.btn']],
     ['.pricing', ['.pricing-title', '.plan']],
+    ['.empresas', ['.h2', '.lead', '.empresas-list li', '.btn']],
     ['.faq', ['.h2', 'details']],
-    ['.cta', ['.h2', '.lead', '.reply-form']],
+    ['.cta', ['.cta-elapsed', '.h2', '.lead', '.lead-form']],
     ['.foot', ['.foot-logo', '.foot-twist', '.foot-grid > *']],
   ];
-  const zooms = document.querySelectorAll('.vicente-photo img, .stat-bg, .plan-photo, .cta-photo img');
+  const zooms = document.querySelectorAll('.vicente-photo img, .plan-photo, .cta-bg');
   if (!reduce && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(entries => {
       entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
@@ -122,75 +135,99 @@
     zooms.forEach(img => { img.setAttribute('data-zoom', ''); io.observe(img); });
   }
 
-  /* ---------- 3. Reto free pour ---------- */
-  const btn = document.getElementById('pour-btn');
-  const glass = document.querySelector('.glass');
-  const liquid = document.querySelector('.liquid');
-  const mlOut = document.querySelector('.pour-ml');
+  /* ---------- 3. Tu primer ejercicio: free pour a dos manos ---------- */
+  const sides = [...document.querySelectorAll('.pour-side')].map(el => ({
+    glass: el.querySelector('.glass'), liq: el.querySelector('.liquid'), out: el.querySelector('.pour-ml'),
+    pouring: false, t0: 0, ml: null,
+  }));
+  const pourBtns = [...document.querySelectorAll('.pour-btn')];
   const verdictOut = document.querySelector('.pour-verdict');
   const bestOut = document.getElementById('pour-best');
+  const retoCta = document.querySelector('.reto-cta');
   const TARGET = 30, CAPACITY = 60, RATE = 22; // ml por segundo, como un pourer de velocidad
-  let start = 0, raf = 0, pouring = false, tries = 0;
-  let best = null;
-  try { const v = localStorage.getItem('bt-pour-best'); if (v !== null && isFinite(+v)) best = +v; } catch {}
-
+  let roundDone = true, pourRaf = 0, finT = 0, tries = 0, best = null, lastScore = '';
+  try { const v = localStorage.getItem('bt-pour2-best'); if (v !== null && isFinite(+v)) best = +v; } catch {}
   const fmt = n => n.toFixed(1).replace('.', ',');
-  const showBest = () => { if (best !== null) bestOut.textContent = `Tu mejor marca: ${fmt(best)} ml de error · ${tries} ${tries === 1 ? 'intento' : 'intentos'} hoy`; };
-  const level = ml => Math.min(ml / CAPACITY, 1);
+  const showBest = () => { if (best !== null) bestOut.textContent = `Tu mejor marca a dos manos: ${fmt(best)} ml de error de media` + (tries ? ` · ${tries} ${tries === 1 ? 'intento' : 'intentos'} hoy` : ''); };
 
-  const tick = () => {
-    const ml = (performance.now() - start) / 1000 * RATE;
-    liquid.style.transform = `scaleY(${level(ml)})`;
-    mlOut.textContent = '?? ml';
-    if (ml >= CAPACITY) { stop(); return; }
-    raf = requestAnimationFrame(tick);
+  const resetRound = () => {
+    sides.forEach(s => { s.ml = null; s.liq.style.transform = 'scaleY(0)'; s.out.textContent = '— ml'; s.glass.classList.remove('show'); });
+    roundDone = false;
   };
-  const begin = e => {
-    if (pouring) return;
-    if (e) e.preventDefault();
-    pouring = true; start = performance.now();
-    glass.classList.remove('show');
-    btn.classList.add('pouring'); btn.textContent = 'Sirviendo…';
+  const pourFrame = () => {
+    const now = performance.now();
+    let any = false;
+    sides.forEach(s => {
+      if (!s.pouring) return;
+      any = true;
+      const ml = Math.min((now - s.t0) / 1000 * RATE, CAPACITY);
+      s.liq.style.transform = `scaleY(${ml / CAPACITY})`;
+      if (ml >= CAPACITY) endPour(s);
+    });
+    if (any) pourRaf = requestAnimationFrame(pourFrame);
+  };
+  const beginPour = i => {
+    const s = sides[i];
+    if (!s || s.pouring) return;
+    if (roundDone) resetRound();
+    if (s.ml !== null) return; // ese vaso ya está servido en esta ronda
+    clearTimeout(finT);
+    s.pouring = true; s.t0 = performance.now();
+    s.out.textContent = '?? ml';
+    pourBtns[i]?.classList.add('pouring');
     verdictOut.textContent = 'Cuenta en tu cabeza.';
-    raf = requestAnimationFrame(tick);
+    cancelAnimationFrame(pourRaf); pourRaf = requestAnimationFrame(pourFrame);
   };
-  const stop = () => {
-    if (!pouring) return;
-    pouring = false; cancelAnimationFrame(raf);
-    const ml = Math.min((performance.now() - start) / 1000 * RATE, CAPACITY);
-    liquid.style.transform = `scaleY(${level(ml)})`;
-    if (ml < 2) { // un toque, no un servicio
-      liquid.style.transform = 'scaleY(0)'; mlOut.textContent = '— ml';
-      verdictOut.textContent = 'Mantén pulsado mientras sirves.';
-      btn.classList.remove('pouring'); btn.textContent = 'Mantén para servir';
-      return;
+  const endPour = s => {
+    if (!s || !s.pouring) return;
+    s.pouring = false;
+    pourBtns[sides.indexOf(s)]?.classList.remove('pouring');
+    const ml = Math.min((performance.now() - s.t0) / 1000 * RATE, CAPACITY);
+    if (ml < 2) { s.ml = null; s.liq.style.transform = 'scaleY(0)'; s.out.textContent = '— ml'; } // un toque, no un servicio
+    else { s.ml = ml; s.liq.style.transform = `scaleY(${ml / CAPACITY})`; s.out.textContent = `${fmt(ml)} ml`; }
+    if (sides.every(x => !x.pouring)) {
+      clearTimeout(finT);
+      // Si falta la otra mano, se le da un momento para entrar.
+      finT = setTimeout(finishRound, sides.every(x => x.ml !== null) ? 0 : 700);
     }
-    tries++;
-    const err = Math.abs(ml - TARGET);
-    glass.classList.add('show');
-    mlOut.textContent = `${fmt(ml)} ml`;
-    verdictOut.textContent = err <= 1.5 ? 'Clavado. Tienes mano de barra.'
-      : err <= 4 ? (ml < TARGET ? 'Te has quedado corto. Con método, eso se clava.' : 'Te has pasado un poco. Con método, eso se clava.')
-      : (ml < TARGET ? 'Muy corto. Para eso está la escuela.' : 'Se te ha ido la mano. Para eso está la escuela.');
-    if (best === null || err < best) { best = err; try { localStorage.setItem('bt-pour-best', String(err)); } catch {} }
-    showBest();
-    btn.classList.remove('pouring'); btn.textContent = 'Otra vez';
   };
+  const finishRound = () => {
+    if (roundDone || sides.some(s => s.pouring)) return;
+    const poured = sides.filter(s => s.ml !== null);
+    if (!poured.length) { verdictOut.textContent = 'Mantén pulsado mientras sirves.'; return; }
+    roundDone = true; tries++;
+    poured.forEach(s => s.glass.classList.add('show'));
+    const err = poured.reduce((a, s) => a + Math.abs(s.ml - TARGET), 0) / poured.length;
+    if (poured.length < sides.length) {
+      verdictOut.textContent = err <= 2 ? 'Bien con una. Ahora prueba con las dos a la vez.' : 'Ahora prueba con las dos botellas a la vez.';
+    } else {
+      verdictOut.textContent = err <= 1.5 ? 'Clavado en los dos. Tienes mano de barra.'
+        : err <= 4 ? 'Cerca. Con método, eso se clava.'
+        : 'Se te ha ido. Para eso está la escuela.';
+      if (best === null || err < best) { best = err; try { localStorage.setItem('bt-pour2-best', String(err)); } catch {} }
+      lastScore = `Reto a dos manos: ${sides.map(s => fmt(s.ml) + ' ml').join(' y ')}`;
+    }
+    showBest();
+    if (retoCta) retoCta.hidden = false;
+  };
+  const endAll = () => sides.forEach(endPour);
 
-  if (btn) {
-    btn.addEventListener('pointerdown', e => { if (e.button > 0) return; btn.setPointerCapture?.(e.pointerId); begin(e); });
-    btn.addEventListener('pointerup', stop);
-    btn.addEventListener('pointercancel', stop);
-    btn.addEventListener('lostpointercapture', stop);
-    btn.addEventListener('contextmenu', e => e.preventDefault());
-    btn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) begin(e); });
-    btn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); stop(); } });
-    btn.addEventListener('blur', stop);
-    addEventListener('blur', stop);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
-    document.addEventListener('pointerup', stop);
-    if (best !== null) bestOut.textContent = `Tu mejor marca: ${fmt(best)} ml de error`;
-  }
+  pourBtns.forEach(b => {
+    const i = +b.dataset.side;
+    b.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} beginPour(i); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, () => endPour(sides[i])));
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); beginPour(i); } });
+    b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); endPour(sides[i]); } });
+  });
+  // Teclas F y J: las dos manos en el ordenador.
+  const KEYS = { f: 0, j: 1 };
+  const keyOk = e => !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.('input, select, textarea, [contenteditable]') && !document.querySelector('dialog[open]');
+  addEventListener('keydown', e => { const i = KEYS[e.key?.toLowerCase()]; if (i === undefined || e.repeat || !keyOk(e)) return; beginPour(i); });
+  addEventListener('keyup', e => { const i = KEYS[e.key?.toLowerCase()]; if (i === undefined) return; endPour(sides[i]); });
+  addEventListener('blur', endAll);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) endAll(); });
+  if (best !== null) showBest();
 
   /* ---------- 4. Método: caos → método → reflejo ---------- */
   const svg = document.getElementById('method-svg');
@@ -227,99 +264,141 @@
   let lastV = innerWidth <= 700;
   addEventListener('resize', () => { const v = innerWidth <= 700; if (v !== lastV) { lastV = v; drawMethod(); } });
 
-  /* ---------- 4b. Este puedes ser tú: el logo gira, el reloj cuenta y se abre el vídeo del alumno ---------- */
-  // YouTube (sin cookies) solo se carga al pulsar. El reloj lee el tiempo real del reproductor
-  // (API del iframe por postMessage); si el reproductor no avisa, cuenta desde que gira el reloj.
-  const tu = document.querySelector('.tu');
-  if (tu) {
-    const tFilm = tu.querySelector('.tu-film');
-    const tGo = tu.querySelector('.tu-go');
-    const tPoster = tu.querySelector('.tu-poster');
-    const tName = tu.querySelector('.tu-name');
-    const tTime = tu.querySelector('.tu-time');
-    const picks = [...tu.querySelectorAll('.pick')];
-    let cur = picks.find(p => p.getAttribute('aria-pressed') === 'true') || picks[0];
-    let run = 0, frame = null, fromPlayer = false, flipped = false, t0 = 0, tick = 0, tFlip = 0, tBackup = 0;
+  /* ---------- 4b. Tu ritmo: horas a la semana → semanas para las 60 horas ---------- */
+  const rIn = document.getElementById('ritmo-h');
+  const rHout = document.getElementById('ritmo-hout'), rW = document.getElementById('ritmo-w'), rWl = document.getElementById('ritmo-wl');
+  const rEnd = document.getElementById('ritmo-end'), rCta = document.getElementById('ritmo-cta');
+  const dFmt = d => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  let ritmoStart = null, ritmoH = 15;
+  const ritmo = () => {
+    ritmoH = Math.min(30, Math.max(3, +rIn.value || 15));
+    const weeks = Math.ceil(60 / ritmoH);
+    rHout.textContent = ritmoH; rW.textContent = weeks; rWl.textContent = weeks === 1 ? 'semana' : 'semanas';
+    const start = new Date(); start.setHours(12, 0, 0, 0);
+    start.setDate(start.getDate() + ((8 - start.getDay()) % 7 || 7)); // el próximo lunes
+    const end = new Date(start); end.setDate(end.getDate() + weeks * 7 - 3); // el viernes de la última semana
+    ritmoStart = start;
+    rEnd.textContent = `Si empiezas el lunes ${dFmt(start)}, terminas hacia el ${dFmt(end)}.`;
+    rCta.textContent = `Quiero empezar el ${dFmt(start)}`;
+  };
+  if (rIn) { rIn.addEventListener('input', ritmo); ritmo(); }
 
-    const mmss = s => { s = Math.max(0, Math.floor(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-    const setTime = s => { const v = mmss(s); if (tTime.textContent !== v) tTime.textContent = v; };
-    const reset = () => {
-      run++;
-      clearTimeout(tFlip); clearTimeout(tBackup); clearInterval(tick);
-      tu.classList.remove('flipping', 'open', 'counting');
-      tFilm.replaceChildren(); frame = null; fromPlayer = false; flipped = false;
-      setTime(0);
-    };
-    const reveal = token => { if (token === run && flipped) tu.classList.add('open'); };
-    const select = btn => {
-      cur = btn;
-      picks.forEach(p => p.setAttribute('aria-pressed', String(p === btn)));
-      tPoster.src = `https://i.ytimg.com/vi/${btn.dataset.yt}/hqdefault.jpg`;
-      tPoster.alt = `${btn.dataset.name} detrás de la barra de la escuela`;
-      tName.textContent = btn.dataset.name;
-      tGo.setAttribute('aria-label', `Girar el reloj y ver el vídeo de ${btn.dataset.name}`);
-    };
-    const start = () => {
-      const id = cur?.dataset.yt;
-      if (!id || !/^[\w-]{11}$/.test(id)) return;
-      reset();
-      const token = run;
-      // 1) El logo gira. El iframe se crea ya, con el gesto, para que el vídeo pueda arrancar solo.
-      tu.classList.add('flipping');
-      const f = document.createElement('iframe');
-      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
-      f.title = `Vídeo currículum de ${cur.dataset.name}`;
-      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      f.allowFullscreen = true;
-      f.addEventListener('load', () => {
-        if (token !== run) return;
-        try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch {}
-      });
-      tFilm.replaceChildren(f);
-      frame = f;
-      // 2) Termina el giro: el reloj empieza a contar…
-      tFlip = setTimeout(() => {
-        if (token !== run) return;
-        flipped = true; t0 = performance.now();
-        tu.classList.add('counting');
-        tick = setInterval(() => { if (!fromPlayer) setTime((performance.now() - t0) / 1000); }, 200);
-        // 3) …y el vídeo se abre desde la silueta del reloj en cuanto se reproduce (o a los 2,4 s).
-        tBackup = setTimeout(() => reveal(token), 2400);
-        if (fromPlayer) reveal(token);
-      }, reduce ? 0 : 1100);
-    };
-    addEventListener('message', e => {
-      if (!frame || e.source !== frame.contentWindow) return;
-      if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
-      let d;
-      try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
-      const info = d && d.info;
-      if (!info || typeof info !== 'object') return;
-      if (info.playerState === 1 || (typeof info.currentTime === 'number' && info.currentTime > 0)) {
-        if (!fromPlayer) { fromPlayer = true; reveal(run); }
-      }
-      if (fromPlayer && flipped && typeof info.currentTime === 'number' && isFinite(info.currentTime)) setTime(info.currentTime);
-    });
-    // Si sales de la sección, el vídeo se pausa (y el reloj con él, porque lee el reproductor).
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([en]) => {
-        if (!en.isIntersecting && frame) {
-          try { frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*'); } catch {}
-          if (!fromPlayer) clearInterval(tick);
-        }
-      }, { threshold: 0.15 }).observe(tu.querySelector('.tu-stage'));
+  /* ---------- 5. Leads: todos los «Clase gratis» abren el mismo formulario ---------- */
+  // Si la página define <html data-leads-url="…">, los leads se guardan ahí (pendiente de decidir dónde).
+  // Si no, o si falla, se abre WhatsApp con el mensaje escrito.
+  const LEADS_URL = document.documentElement.dataset.leadsUrl || '';
+  const WA = '34602669535';
+  const utm = (() => {
+    const p = new URLSearchParams(location.search), o = {};
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid'].forEach(k => { const v = p.get(k); if (v) o[k] = v.slice(0, 120); });
+    return o;
+  })();
+  const leadModal = document.getElementById('lead-modal');
+  const modalForm = leadModal?.querySelector('.lead-form');
+  let lastOpener = null;
+  const INTEREST = { inicial: 'inicial', avanzado: 'avanzado', empresa: 'empresa' };
+  const openLead = opener => {
+    const src = opener.dataset.lead || 'boton';
+    if (!leadModal || typeof leadModal.showModal !== 'function') { document.getElementById('prueba')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); return; }
+    lastOpener = opener;
+    if (!modalForm.classList.contains('sent')) {
+      modalForm.dataset.source = src;
+      modalForm.dataset.note = src === 'reto' ? lastScore : src === 'ritmo' ? `${ritmoH} h a la semana` : '';
+      if (INTEREST[src]) modalForm.interest.value = INTEREST[src];
+      modalForm.day.value = src === 'ritmo' && ritmoStart ? iso(ritmoStart) : '';
     }
-    tGo.addEventListener('click', start);
-    picks.forEach(btn => btn.addEventListener('click', () => { select(btn); start(); }));
+    if (!leadModal.open) leadModal.showModal();
+    (modalForm.classList.contains('sent') ? leadModal.querySelector('.lead-close') : modalForm.name)?.focus();
+  };
+  const closeLead = () => { if (leadModal?.open) leadModal.close(); };
+  leadModal?.addEventListener('close', () => lastOpener?.focus?.());
+  leadModal?.addEventListener('click', e => { if (e.target === leadModal) closeLead(); });
+  leadModal?.querySelector('.lead-close')?.addEventListener('click', closeLead);
+  document.addEventListener('click', e => {
+    const a = e.target.closest?.('[data-lead]');
+    if (!a) return;
+    e.preventDefault();
+    openLead(a);
+  });
+
+  const phoneOk = v => /^\+?[\d\s().-]{9,20}$/.test(v) && v.replace(/\D/g, '').length >= 9;
+  const sendWhatsApp = d => {
+    const dayTxt = d.day ? new Date(d.day + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+    const what = { inicial: 'el curso inicial', avanzado: 'el curso avanzado', empresa: 'formación para mi empresa', 'no-se': 'los cursos' }[d.interest] || 'los cursos';
+    const msg = `Hola Bartrainers, soy ${d.name}. Quiero reservar una clase de prueba gratis (me interesa ${what})` + (dayTxt ? `, el ${dayTxt}` : '') + `. Mi teléfono: ${d.phone}.` + (d.note ? ` ${d.note}.` : '');
+    return window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  };
+  document.querySelectorAll('.lead-form').forEach(form => {
+    const msg = form.querySelector('.form-msg');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (form.dataset.busy || form.classList.contains('sent')) return;
+      const d = {
+        name: form.name.value.trim().slice(0, 60),
+        phone: form.phone.value.trim().slice(0, 20),
+        interest: form.interest.value,
+        day: form.day?.value || '',
+        consent: form.consent.checked,
+        source: form.dataset.source || '',
+        note: (form.dataset.note || '').slice(0, 160),
+        page: location.origin + location.pathname,
+        utm, sent_at: new Date().toISOString(),
+      };
+      const bad = [];
+      form.name.setAttribute('aria-invalid', String(d.name.length < 2)); if (d.name.length < 2) bad.push('tu nombre');
+      form.phone.setAttribute('aria-invalid', String(!phoneOk(d.phone))); if (!phoneOk(d.phone)) bad.push('un teléfono válido');
+      if (!d.consent) bad.push('aceptar que te contactemos');
+      if (bad.length) {
+        msg.classList.add('err'); msg.textContent = `Falta ${bad.join(', ')}.`;
+        (d.name.length < 2 ? form.name : !phoneOk(d.phone) ? form.phone : form.consent).focus();
+        return;
+      }
+      msg.classList.remove('err');
+      form.dataset.busy = '1';
+      let saved = false;
+      if (LEADS_URL) {
+        msg.textContent = 'Enviando…';
+        try {
+          const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
+          const res = await fetch(LEADS_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), signal: ctl.signal });
+          clearTimeout(t); saved = res.ok;
+        } catch {}
+      }
+      if (saved) msg.textContent = `¡Hecho, ${d.name}! Te escribimos por WhatsApp para elegir el día.`;
+      else {
+        const w = sendWhatsApp(d);
+        msg.textContent = w === null
+          ? `Casi está, ${d.name}: escríbenos al WhatsApp +34 602 669 535 y te damos día.`
+          : `¡Casi está, ${d.name}! Se ha abierto WhatsApp con tu mensaje: solo tienes que enviarlo.`;
+      }
+      form.classList.add('sent');
+      delete form.dataset.busy;
+      document.dispatchEvent(new CustomEvent('bt:lead', { detail: { source: d.source, interest: d.interest, saved } }));
+    });
+  });
+
+  /* ---------- 6. Botón fijo en el móvil, desde que acaba el arranque hasta el formulario ---------- */
+  const sticky = document.querySelector('.sticky-cta');
+  const finalSec = document.getElementById('prueba');
+  let pastHero = false, atForm = false;
+  const paintSticky = () => sticky?.classList.toggle('on', pastHero && !atForm && !leadModal?.open);
+  if (sticky && hero && finalSec && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => { pastHero = !en.isIntersecting && en.boundingClientRect.top < 0; paintSticky(); }).observe(hero);
+    new IntersectionObserver(([en]) => { atForm = en.isIntersecting; paintSticky(); }).observe(finalSec);
+    leadModal?.addEventListener('close', paintSticky);
+    document.addEventListener('click', () => setTimeout(paintSticky, 0));
   }
 
-  /* ---------- 5. Formulario → WhatsApp con el mensaje escrito ---------- */
-  const form = document.getElementById('reply-form');
-  form?.addEventListener('submit', () => {
-    const name = document.getElementById('f-name').value.trim().slice(0, 60);
-    const day = document.getElementById('f-day').value;
-    const dayTxt = day ? new Date(day + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
-    document.getElementById('f-text').value =
-      `Hola Bartrainers, soy ${name || 'un futuro alumno'}. Quiero reservar una clase de prueba gratis` + (dayTxt ? ` para el ${dayTxt}.` : '.');
-  });
+  /* ---------- 7. Tu turno: el reloj se da la vuelta y dice cuánto llevas ---------- */
+  const elapsedOut = document.getElementById('elapsed');
+  const human = s => s < 60 ? `${s} segundos` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`;
+  let elT = 0;
+  const showElapsed = () => { if (elapsedOut) elapsedOut.textContent = human(Math.round(performance.now() / 1000)); };
+  if (finalSec && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => {
+      clearInterval(elT);
+      if (en.isIntersecting) { finalSec.classList.add('turned'); showElapsed(); elT = setInterval(showElapsed, 1000); }
+    }, { threshold: 0.35 }).observe(finalSec);
+  } else showElapsed();
 })();
