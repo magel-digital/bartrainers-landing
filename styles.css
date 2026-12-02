@@ -434,7 +434,7 @@ section[id] { scroll-margin-top: 72px; }
 .hs-ghost { fill: none; stroke: var(--cream); stroke-width: .35; opacity: .45; }
 .hero-cross { position: absolute; left: 0; right: 0; bottom: clamp(150px, 24vh, 240px); margin: 0; overflow: hidden; font-size: var(--t-hero); line-height: 1.08; font-weight: 300; letter-spacing: -.05em; color: var(--paper); opacity: 0; transition: opacity 1.4s var(--ease); }
 .hero.phrase .hero-cross { opacity: 1; }
-.hc-track { display: flex; width: max-content; animation: hcdrift 46s linear infinite; will-change: transform; }
+.hc-track { display: flex; width: max-content; animation: hcdrift 20s linear infinite; will-change: transform; }
 .hc-item { flex: none; padding-right: .6em; white-space: nowrap; }
 .hc-acc { color: var(--cream); }
 @keyframes hcdrift { to { transform: translateX(-50%); } }
