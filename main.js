@@ -12,134 +12,135 @@
   const foot = document.querySelector('.hero-foot');
   const nav = document.querySelector('.nav');
 
-  // Silueta del reloj de arena del logo: lados rectos arriba y abajo y cintura estrecha.
-  // u, v en 0–1 dentro de la caja; la cintura se abre con el scroll hasta ser un rectángulo.
-  const shape = p => {
-    const W = film.clientWidth, H = film.clientHeight, mobile = W <= 700;
-    const e = ease(p);
-    // Empieza del tamaño del reloj de la pantalla de entrada y se abre hasta llenar la pantalla.
-    const bw0 = mobile ? W * 0.5 : Math.min(W * 0.3, H * 0.34);
-    const bh0 = mobile ? H * 0.34 : H * 0.46;
-    const cy0 = mobile ? H * 0.45 : H * 0.5;
-    const bw = bw0 + (W - bw0) * e, bh = bh0 + (H - bh0) * e;
-    const cx = W / 2, cy = cy0 + (H / 2 - cy0) * e;
-    const x0 = cx - bw / 2, y0 = cy - bh / 2;
-    const waist = 0.07 + (0.5 - 0.07) * e;
-    const pts = [[0, 0], [1, 0], [1, .3], [.5 + waist, .5], [1, .7], [1, 1], [0, 1], [0, .7], [.5 - waist, .5], [0, .3]];
-    return `polygon(${pts.map(([u, v]) => `${(x0 + u * bw).toFixed(1)}px ${(y0 + v * bh).toFixed(1)}px`).join(',')})`;
+  const mask = document.querySelector('.hg-mask'), g = mask?.querySelector('.hg-g'), inner = mask?.querySelector('.hg-inner');
+  const sand = mask?.querySelector('.hg-sand'), grains = mask?.querySelector('.hs-grains'), slot = document.querySelector('.intro-slot');
+  const level = document.getElementById('hs-level'), pile = document.getElementById('hs-pile');
+  const live = !!(mask && g && slot && !reduce && mask.getBBox);
+  if (live) hero.classList.add('live');
+
+  // Medidas del logo (unidades del símbolo): el centro del hueco y su cintura, la parte más estrecha.
+  const CX = 18.07, CY = 21.5, WAIST = 14.9, HOLE_H = 38;
+  let W = 0, Hh = 0, s0 = 1, s1 = 1, c0 = [0, 0];
+  const measure = () => {
+    W = innerWidth; Hh = hero.querySelector('.hero-stage').clientHeight;
+    mask?.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+    const r = slot.getBoundingClientRect(), sr = hero.querySelector('.hero-stage').getBoundingClientRect();
+    s0 = r.height / 41.73;
+    c0 = [r.left - sr.left + r.width / 2 + (CX - 18.1) * s0, r.top - sr.top + CY * s0];
+    s1 = Math.max(W / WAIST, Hh / (HOLE_H * 0.55)) * 1.35; // al final la cintura es más ancha que la pantalla
+  };
+
+  // Estado del reloj: k = 0 copa llena y pie vacío; k = 1 copa vacía y pie lleno.
+  const BOWL_TOP = 8.1, BOWL_H = 12.4, FOOT_BOTTOM = 33.7, FOOT_H = 5.3, STEM_TOP = 20.6;
+  let k = 0, rot = 180, p = 0, running = false;
+  const setSand = () => {
+    const kk = clamp(k), top = BOWL_TOP + BOWL_H * Math.pow(kk, 0.8);
+    level?.setAttribute('y', top.toFixed(3)); level?.setAttribute('height', Math.max(0, BOWL_TOP + BOWL_H - top).toFixed(3));
+    const ph = FOOT_H * Math.pow(kk, 1.15);
+    pile?.setAttribute('y', (FOOT_BOTTOM - ph).toFixed(3)); pile?.setAttribute('height', ph.toFixed(3));
+  };
+  // Granos que caen por el tallo: aceleran al caer, con un leve temblor.
+  const GN = 16, gEls = [];
+  if (live) for (let i = 0; i < GN; i++) { const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); el.setAttribute('r', (0.28 + Math.random() * 0.14).toFixed(2)); grains.appendChild(el); gEls.push({ el, ph: i / GN, jx: (Math.random() - .5) * 0.3 }); }
+  const drawGrains = t => {
+    const surface = FOOT_BOTTOM - FOOT_H * Math.pow(clamp(k), 1.15) - 0.2, len = surface - STEM_TOP;
+    const on = running && k > 0.01 && k < 0.995;
+    gEls.forEach(o => {
+      if (!on) { o.el.setAttribute('opacity', '0'); return; }
+      const u = (t / 900 + o.ph) % 1, y = STEM_TOP + len * u * u;
+      o.el.setAttribute('cx', (CX + o.jx * u).toFixed(3)); o.el.setAttribute('cy', y.toFixed(3));
+      o.el.setAttribute('opacity', (u < .08 ? u / .08 : 1).toFixed(2));
+    });
+  };
+
+  const paintHero = t => {
+    const e = ease(clamp((p - 0.06) / 0.5));          // apertura del marco
+    const sc = s0 * Math.pow(s1 / s0, e);              // crece en proporción, como un zoom de cámara
+    const cx = c0[0] + (W / 2 - c0[0]) * e, cy = c0[1] + (Hh / 2 - c0[1]) * e;
+    const r = rot * (1 - clamp(p / 0.06));             // si empiezas a bajar a mitad de un giro, se endereza
+    g.setAttribute('transform', `translate(${cx.toFixed(2)} ${cy.toFixed(2)}) rotate(${r.toFixed(2)}) scale(${sc.toFixed(4)}) translate(${-CX} ${-CY})`);
+    inner.style.opacity = (1 - clamp((p - 0.02) / 0.1)).toFixed(3);
+    sand.style.opacity = (1 - clamp(p / 0.08)).toFixed(3);
+    drawGrains(t);
+  };
+
+  // Ciclo: se vacía en 9 s, respira un momento y da una vuelta entera lenta mientras la arena vuelve arriba.
+  const DRAIN = 9000, REST = 900, SPIN = 2200;
+  let phase = 'enter', t0 = 0;
+  const spinEase = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const tick = now => {
+    if (!t0) t0 = now;
+    const dt = now - t0;
+    if (phase === 'enter') { // llega boca abajo (la arena abajo) y se da la vuelta
+      rot = 180 * (1 - spinEase(clamp((dt - 500) / 1700)));
+      if (dt > 2200) { phase = 'drain'; t0 = now; hero.classList.add('counting'); running = true; }
+    } else if (phase === 'drain') {
+      k = clamp(dt / DRAIN); if (k >= 1) { phase = 'rest'; t0 = now; running = false; }
+    } else if (phase === 'rest') {
+      if (dt > REST) { phase = 'spin'; t0 = now; }
+    } else if (phase === 'spin') {
+      const x = clamp(dt / SPIN); rot = -360 * spinEase(x); k = 1 - spinEase(clamp((x - .25) / .5));
+      if (x >= 1) { rot = 0; k = 0; phase = 'drain'; t0 = now; running = true; }
+    }
+    setSand(); paintHero(now);
+    requestAnimationFrame(tick);
   };
 
   let lastP = -1;
   const paint = () => {
-    if (!hero || !film) return;
+    if (!hero) return;
     const r = hero.getBoundingClientRect();
     const span = Math.max(1, r.height - innerHeight);
-    const p = reduce ? 0 : clamp(-r.top / span);
+    p = reduce ? 0 : clamp(-r.top / span);
     nav?.classList.toggle('solid', r.bottom < 80);
-    if (Math.abs(p - lastP) < 0.001) return;
+    if (Math.abs(p - lastP) < 0.0005) return;
     lastP = p;
-    // 0–16 %: se va la pantalla del reloj · 6–56 %: el reloj se abre · 50–95 %: la frase cruza
-    const pi = clamp(p / 0.16), po = clamp((p - 0.06) / 0.5), pc = clamp((p - 0.5) / 0.45);
-    if (intro) { intro.style.opacity = (1 - pi).toFixed(3); intro.style.transform = `scale(${(1 - 0.12 * pi).toFixed(4)})`; }
-    film.style.opacity = clamp(po * 5).toFixed(3);
-    film.style.clipPath = shape(po);
-    film.style.setProperty('--veil', (0.12 + 0.43 * po).toFixed(3));
-    if (cross) cross.style.transform = `translateX(calc(${((1 - pc) * 100).toFixed(2)}vw - ${(pc * 100).toFixed(2)}%))`;
-    if (foot) { const f = clamp((p - 0.45) / 0.12); foot.style.opacity = f.toFixed(3); foot.style.pointerEvents = f > 0.5 ? '' : 'none'; }
+    if (intro) { const pi = clamp(p / 0.12); intro.style.opacity = (1 - pi).toFixed(3); intro.style.transform = `translateY(${(-24 * pi).toFixed(1)}px)`; }
+    film && film.style.setProperty('--veil', (0.1 + 0.4 * ease(clamp((p - 0.3) / 0.4))).toFixed(3));
+    hero.classList.toggle('phrase', p > 0.42);
+    if (foot) { const f = clamp((p - 0.5) / 0.12); foot.style.opacity = f.toFixed(3); foot.style.pointerEvents = f > 0.5 ? '' : 'none'; }
   };
   let ticking = false;
   const onScroll = () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; paint(); }); };
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', () => { lastP = -1; onScroll(); });
+  addEventListener('resize', () => { lastP = -1; if (live) measure(); onScroll(); });
   paint();
 
-  /* Película: planos que se funden uno en otro, sin cortes secos. */
-  const clips = [...document.querySelectorAll('.hero-film .clip')];
-  let cur = -1, timer = 0, filmVisible = true;
-  const durOf = c => +c.dataset.dur || (c.classList.contains('clip-school') ? 6500 : 2600);
-  const show = n => {
-    const next = clips[n];
-    if (!next) return;
-    try { next.currentTime = next.classList.contains('clip-school') || next.dataset.dur ? 0 : 0.3; } catch {}
-    next.play().catch(() => {});
-    next.classList.add('on');
-    const prev = clips[cur];
-    if (prev && prev !== next) { prev.classList.remove('on'); setTimeout(() => { if (!prev.classList.contains('on')) prev.pause(); }, 1000); }
-    cur = n;
-    clearTimeout(timer);
-    if (!reduce) timer = setTimeout(advance, durOf(next));
-  };
-  const advance = () => {
-    if (!filmVisible) return;
-    // Salta los planos que no han podido cargar.
-    for (let k = 1; k <= clips.length; k++) {
-      const n = (cur + k) % clips.length;
-      if (!clips[n].error) { show(n); return; }
-    }
-  };
-  clips.forEach(c => c.addEventListener('error', () => { if (clips[cur] === c) advance(); }, true));
-  if (clips.length) {
-    if (reduce) { clips[0].classList.add('on'); }
+  /* Película: un solo plano en bucle; se pausa cuando no se ve. */
+  const vid = document.querySelector('.hero-film video');
+  if (vid) {
+    if (reduce) vid.removeAttribute('loop');
     else {
-      show(0);
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver(([en]) => {
-          const was = filmVisible;
-          filmVisible = en.isIntersecting;
-          if (!filmVisible) { clearTimeout(timer); clips.forEach(c => c.pause()); }
-          else if (!was) { clips[cur]?.play().catch(() => {}); clearTimeout(timer); timer = setTimeout(advance, 1500); } // solo al volver, no al cargar
-        }).observe(hero);
-      }
+      vid.play().catch(() => {});
+      if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { en.isIntersecting ? vid.play().catch(() => {}) : vid.pause(); }).observe(hero);
     }
   }
 
-  /* Titular: entra al cargar (y por seguridad a los 1,2 s aunque no lleguen fotogramas). */
   let started = false;
-  // El reloj gira (entrada de la película) y, al terminar el giro, empiezan tus 60 horas.
-  // Pantalla de entrada: el logo llega boca abajo, gira y funciona como un reloj de arena.
-  // La copa del logo es la arena: baja su nivel, corre por el tallo y se acumula en la parte de abajo.
-  const ig = document.querySelector('.intro-hg');
-  const igLevel = document.getElementById('ig-level'), igPile = document.getElementById('ig-pile');
-  const DRAIN = 60000, FLIP = 1600;
-  const BOWL_TOP = 8.1, BOWL_H = 12.4, PILE_BOTTOM = 37.3, PILE_H = 7.6;
-  const setSand = k => { // k: 0 copa llena, 1 vacía
-    igLevel?.setAttribute('y', (BOWL_TOP + BOWL_H * k).toFixed(3));
-    igLevel?.setAttribute('height', Math.max(0, BOWL_H * (1 - k)).toFixed(3));
-    igPile?.setAttribute('y', (PILE_BOTTOM - PILE_H * k).toFixed(3));
-    igPile?.setAttribute('height', (PILE_H * k).toFixed(3));
+  const go = () => {
+    if (started) return; started = true; hero?.classList.add('ready');
+    if (live) { measure(); requestAnimationFrame(tick); } else hero?.classList.add('counting');
   };
-  const startIntro = () => {
-    const count = () => hero?.classList.add('counting');
-    if (!ig || reduce) { if (ig) ig.style.setProperty('--rot', '0deg'); setSand(0); count(); return; }
-    let rot = 180, k = 0, last = 0, running = false;
-    setSand(0);
-    const drain = now => {
-      if (!running) return;
-      k = Math.min(1, k + Math.min(now - last, 100) / DRAIN); last = now;
-      setSand(k);
-      if (k >= 1) { running = false; ig.classList.remove('flowing'); setTimeout(flip, 1500); return; }
-      requestAnimationFrame(drain);
-    };
-    const flip = () => {
-      rot += 180; ig.style.setProperty('--rot', rot + 'deg');
-      setTimeout(() => {
-        // Tras girar, lo que estaba abajo queda arriba: se recoloca derecho y lleno (con un parpadeo corto).
-        if (k >= 1) {
-          ig.style.transition = 'none'; ig.style.opacity = '0';
-          rot = 0; k = 0; ig.style.setProperty('--rot', '0deg'); setSand(0);
-          void ig.getBoundingClientRect(); ig.style.transition = ''; ig.style.opacity = '';
-        }
-        count();
-        running = true; last = performance.now(); ig.classList.add('flowing'); requestAnimationFrame(drain);
-      }, FLIP);
-    };
-    ig.style.setProperty('--rot', '180deg');
-    setTimeout(flip, 500);
-  };
-  const go = () => { if (started) return; started = true; hero?.classList.add('ready'); startIntro(); };
-
   requestAnimationFrame(() => requestAnimationFrame(go));
   setTimeout(go, 1200);
+  document.fonts?.ready.then(() => { if (live) measure(); });
+
+  /* Secciones de color: el borde se curva como la superficie de un líquido y se asienta al entrar en pantalla. */
+  const fields = [...document.querySelectorAll('.field')];
+  const paintFields = () => {
+    const M = Math.min(60, innerWidth * 0.045), vh = innerHeight; // un menisco, no una cúpula
+    fields.forEach(f => {
+      const r = f.getBoundingClientRect();
+      if (r.bottom < -50 || r.top > vh + 50) return;
+      const mt = reduce ? 0 : M * ease(clamp(r.top / (vh * 0.7)));
+      const mb = reduce ? 0 : M * ease(clamp((vh - r.bottom) / (vh * 0.7)));
+      f.style.setProperty('--mt', mt.toFixed(1) + 'px'); f.style.setProperty('--mb', mb.toFixed(1) + 'px');
+    });
+  };
+  let fTick = false;
+  addEventListener('scroll', () => { if (fTick) return; fTick = true; requestAnimationFrame(() => { fTick = false; paintFields(); }); }, { passive: true });
+  addEventListener('resize', paintFields);
+  paintFields();
 
   /* ---------- 2. Entradas escalonadas por sección ---------- */
   const groups = [
@@ -153,7 +154,7 @@
     ['.pricing', ['.pricing-title', '.plan']],
     ['.empresas', ['.h2', '.lead', '.empresas-list li', '.btn']],
     ['.faq', ['.h2', 'details']],
-    ['.cta', ['.cta-elapsed', '.h2', '.lead', '.lead-form']],
+    ['.cta', ['.h2', '.lead', '.lead-form']],
     ['.foot', ['.foot-logo', '.foot-twist', '.foot-grid > *']],
   ];
   const zooms = document.querySelectorAll('.vicente-photo img, .plan-photo, .cta-bg');
@@ -317,7 +318,7 @@
     const end = new Date(start); end.setDate(end.getDate() + weeks * 7 - 3); // el viernes de la última semana
     ritmoStart = start;
     rEnd.textContent = `Si empiezas el lunes ${dFmt(start)}, terminas hacia el ${dFmt(end)}.`;
-    rCta.textContent = `Quiero empezar el ${dFmt(start)}`;
+    rCta.lastChild.textContent = `Quiero empezar el ${dFmt(start)}`;
   };
   if (rIn) { rIn.addEventListener('input', ritmo); ritmo(); }
 
@@ -427,15 +428,8 @@
     document.addEventListener('click', () => setTimeout(paintSticky, 0));
   }
 
-  /* ---------- 7. Tu turno: el reloj se da la vuelta y dice cuánto llevas ---------- */
-  const elapsedOut = document.getElementById('elapsed');
-  const human = s => s < 60 ? `${s} segundos` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`;
-  let elT = 0;
-  const showElapsed = () => { if (elapsedOut) elapsedOut.textContent = human(Math.round(performance.now() / 1000)); };
+  /* ---------- 7. Tu turno: el reloj se da la vuelta ---------- */
   if (finalSec && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([en]) => {
-      clearInterval(elT);
-      if (en.isIntersecting) { finalSec.classList.add('turned'); showElapsed(); elT = setInterval(showElapsed, 1000); }
-    }, { threshold: 0.35 }).observe(finalSec);
-  } else showElapsed();
+    new IntersectionObserver(([en]) => { if (en.isIntersecting) finalSec.classList.add('turned'); }, { threshold: 0.35 }).observe(finalSec);
+  }
 })();

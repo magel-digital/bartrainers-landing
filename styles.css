@@ -49,7 +49,7 @@ section[id] { scroll-margin-top: 72px; }
 /* ---------- Botones ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 56px; padding: 0 34px; border: 1px solid transparent; border-radius: 0;
+  min-height: 56px; padding: 0 34px; border: 1px solid transparent; border-radius: var(--r-btn);
   font: 500 15px/1.25 var(--font); text-align: center; letter-spacing: .04em; cursor: pointer;
   transition: transform .4s var(--ease), background-color .4s, color .4s, border-color .4s;
 }
@@ -83,10 +83,8 @@ section[id] { scroll-margin-top: 72px; }
 .hero-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; } /* taste-skill-ignore: 100vh es el respaldo de 100svh */
 .hero-film {
   position: absolute; inset: 0; background: #111;
-  clip-path: polygon(35% 11%, 65% 11%, 65% 34%, 53% 50%, 65% 66%, 65% 89%, 35% 89%, 35% 66%, 47% 50%, 35% 34%);
   transition: transform 1.5s cubic-bezier(.6, 0, .2, 1), opacity .6s;
 }
-.js .hero:not(.ready) .hero-film { transform: rotate(-180deg) scale(.6); opacity: 0; }
 .hero-film::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, var(--veil, .08)); }
 .clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .9s ease; }
 .clip.on { opacity: 1; }
@@ -296,11 +294,9 @@ section[id] { scroll-margin-top: 72px; }
 .cta-clock { position: relative; display: grid; place-content: center; justify-items: center; gap: 28px; min-height: 560px; padding: var(--gap) var(--pad); overflow: hidden; text-align: center; }
 .cta-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cta-clock::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, .62); }
-.cta-glass, .cta-elapsed { position: relative; z-index: 1; }
+.cta-glass { position: relative; z-index: 1; }
 .cta-glass { width: clamp(90px, 10vw, 150px); height: auto; color: var(--cream); --cup: var(--cream); transition: transform 1.3s cubic-bezier(.6, 0, .2, 1); }
 .cta.turned .cta-glass { transform: rotate(180deg); }
-.cta-elapsed { font-size: var(--t-lead); font-weight: 300; }
-.cta-elapsed b { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--cream); font-size: 1.5em; font-variant-numeric: tabular-nums lining-nums; }
 .cta-box { display: grid; align-content: center; gap: 28px; padding: var(--gap) var(--pad); }
 /* ---------- Pie ---------- */
 .foot { padding: var(--gap) var(--pad) 32px; display: grid; gap: 28px; }
@@ -369,22 +365,12 @@ section[id] { scroll-margin-top: 72px; }
 .pour-ml { display: block; white-space: nowrap; }
 
 /* Arranque v4: el logo funciona como reloj de arena, después se abre la película y cruza la frase */
-.hero { height: 340vh; }
+.hero { height: 300vh; }
 .intro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: clamp(16px, 3vh, 30px); padding: 84px var(--pad) 32px; text-align: center; pointer-events: none; will-change: opacity, transform; }
 .intro-mark { width: clamp(190px, 22vw, 340px); height: auto; aspect-ratio: 276 / 26; color: var(--paper); fill: currentColor; }
-.intro-hg { width: auto; height: clamp(200px, 40vh, 420px); overflow: visible; transform: rotate(var(--rot, 180deg)); transition: transform 1.6s cubic-bezier(.65, 0, .25, 1), opacity .25s; }
-.ig-frame, .ig-cup { fill: var(--cream); }
-.ig-outline { fill: none; stroke: var(--cream); stroke-width: .45; opacity: .75; }
-.ig-pile { fill: var(--cream); opacity: .55; }
-.ig-flow { stroke: #000; stroke-width: .9; stroke-dasharray: .5 1.1; opacity: 0; transition: opacity .4s; }
-.intro-hg.flowing .ig-flow { opacity: .55; animation: igflow .5s linear infinite; }
-@keyframes igflow { to { stroke-dashoffset: -1.6; } }
 .intro-line { max-width: 21em; font-size: var(--t-lead); font-weight: 300; line-height: 1.5; opacity: 0; transform: translateY(14px); transition: opacity 1.2s, transform 1.2s var(--ease); }
 .intro-line b { font-weight: 600; color: var(--cream); }
 .hero.counting .intro-line { opacity: 1; transform: none; }
-.hero-cross { position: absolute; left: 0; bottom: clamp(140px, 22vh, 220px); margin: 0; white-space: nowrap; font-size: var(--t-hero); line-height: 1; font-weight: 300; letter-spacing: -.05em; color: var(--paper); transform: translateX(100vw); will-change: transform; }
-.hero-cross span { color: var(--cream); }
-.hero-film { opacity: 0; }
 
 /* Método con fotos reales */
 .method-figure { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 1.6vw, 24px); }
@@ -411,8 +397,8 @@ section[id] { scroll-margin-top: 72px; }
 .app-text .btn { justify-self: start; }
 
 @media (max-width: 700px) {
-  .intro-hg { height: min(34vh, 62vw); }
-  .hero-cross { bottom: clamp(230px, 34vh, 300px); }
+  .intro-slot { height: min(34vh, 62vw); }
+  .hero-cross { bottom: clamp(250px, 36vh, 320px); }
   .method-figure { grid-template-columns: 1fr 1fr; }
   .method-figure figure:first-child { grid-column: 1 / -1; }
   .method-figure figure:first-child img { aspect-ratio: 4 / 3; }
@@ -421,9 +407,43 @@ section[id] { scroll-margin-top: 72px; }
   .hero { height: auto; }
   .hero-stage { position: relative; height: auto; display: grid; gap: 32px; padding-bottom: 40px; }
   .intro { position: relative; }
-  .intro-hg { transform: none; }
   .intro-line { opacity: 1; transform: none; }
   .hero-film { display: none; }
-  .hero-cross { position: relative; bottom: auto; transform: none !important; white-space: normal; font-size: var(--t-h2); padding: 0 var(--pad); }
+  .hero-cross { position: relative; bottom: auto; white-space: normal; font-size: var(--t-h2); padding: 0 var(--pad); opacity: 1; }
+  .hc-track { animation: none; }
+  .hc-item[aria-hidden] { display: none; }
+  .hg-mask { display: none; }
   .hero-foot { position: relative; left: auto; right: auto; bottom: auto; padding: 0 var(--pad); opacity: 1 !important; }
 }
+
+/* Botones con las esquinas del marco del logo y el reloj que se da la vuelta */
+:root { --r-btn: 11px; }
+.sticky-cta { border-radius: var(--r-btn); gap: 10px; }
+.btn-hg { flex: none; width: 13px; height: 15px; fill: currentColor; transition: transform .7s cubic-bezier(.65, 0, .25, 1); }
+.btn:hover .btn-hg, .btn:focus-visible .btn-hg, .sticky-cta:active .btn-hg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .btn-hg { transition: none; } }
+
+/* Arranque v5: el logo es un reloj de arena que funciona; al bajar, su hueco es el marco del promocional */
+.intro-slot { height: clamp(200px, 40vh, 420px); aspect-ratio: 36.2 / 41.73; }
+.intro-static { width: 100%; height: 100%; color: var(--cream); --cup: var(--cream); }
+.hg-mask { position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; }
+.hero.live .hg-mask { display: block; }
+.hero.live .intro-static { visibility: hidden; }
+.hg-shade, .hg-inner { fill: var(--black); }
+.hg-frame, .hs-fill, .hs-grains circle { fill: var(--cream); }
+.hs-ghost { fill: none; stroke: var(--cream); stroke-width: .35; opacity: .45; }
+.hero-cross { position: absolute; left: 0; right: 0; bottom: clamp(150px, 24vh, 240px); margin: 0; overflow: hidden; font-size: var(--t-hero); line-height: 1.08; font-weight: 300; letter-spacing: -.05em; color: var(--paper); opacity: 0; transition: opacity 1.4s var(--ease); }
+.hero.phrase .hero-cross { opacity: 1; }
+.hc-track { display: flex; width: max-content; animation: hcdrift 46s linear infinite; will-change: transform; }
+.hc-item { flex: none; padding-right: .6em; white-space: nowrap; }
+.hc-acc { color: var(--cream); }
+@keyframes hcdrift { to { transform: translateX(-50%); } }
+
+/* Secciones de color con el borde de un líquido que se asienta al entrar */
+.field { border-radius: 50% 50% 50% 50% / var(--mt, 0px) var(--mt, 0px) var(--mb, 0px) var(--mb, 0px); }
+
+/* Logos de las barras, en un solo tono para que la cinta respire igual */
+.marquee-track li img { height: .8em; width: auto; filter: brightness(0) invert(.94); opacity: .92; }
+.marquee-track li img.ml-nino-viejo { height: 1.9em; }
+.marquee-track li img.ml-solange { height: .95em; }
+@media (prefers-reduced-motion: reduce) { .hero .hero-cross { opacity: 1; } }

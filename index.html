@@ -64,37 +64,40 @@
 <section class="hero" id="top" aria-labelledby="hero-title">
   <div class="hero-stage">
     <div class="hero-film" aria-hidden="true">
-      <!-- Montaje del promocional de la escuela: pours a dos botellas, dos cocteleras a la vez y una comanda entera servida -->
-      <video class="clip" data-dur="15000" muted playsinline preload="auto" poster="media/promo-comanda.jpg">
-        <source src="media/promo-comanda.mp4" type="video/mp4">
-      </video>
-      <video class="clip clip-school" muted playsinline preload="metadata" poster="https://bartrainers.es/wp-content/uploads/2026/11/escuela-cocteleria-bartrainers-hero.webp">
-        <source src="https://bartrainers.es/wp-content/uploads/2026/11/escuela-cocteleria-bartrainers-hero.mp4" type="video/mp4">
+      <!-- Promocional de la escuela: seis planos largos, a cámara algo lenta y fundidos entre sí -->
+      <video class="clip on" muted playsinline loop preload="auto" poster="media/promo-fluido.jpg">
+        <source src="media/promo-fluido.mp4" type="video/mp4">
       </video>
     </div>
+    <!-- El reloj del logo. Es un reloj de arena a mitad de recorrido: la copa es la arena de arriba, el tallo el chorro
+         y el pie el montón de abajo. Al bajar, su hueco se convierte en el marco por el que se ve la escuela. -->
+    <svg class="hg-mask" aria-hidden="true">
+      <defs>
+        <clipPath id="hs-top"><rect id="hs-level" x="0" y="8.1" width="36.2" height="12.4"/></clipPath>
+        <clipPath id="hs-bot"><rect id="hs-pile" x="0" y="33.7" width="36.2" height="0"/></clipPath>
+        <clipPath id="hs-bowl"><rect x="0" y="7" width="36.2" height="13.5"/></clipPath>
+      </defs>
+      <g class="hg-g">
+        <path class="hg-shade" fill-rule="evenodd" d="M-6000 -6000H6036V6042H-6000ZM33.2 39.89L32.08 39.89L18.07 39.89L4.06 39.89L2.94 39.89C2.94 39.89 2.4 39.51 2.82 39.05C3.23 38.77 3.99 38.19 4.06 37.7L4.06 31.39C4.06 30.14 4.51 28.94 5.3 28.04L9.68 23.64C10.29 23.07 10.62 22.31 10.62 21.5C10.62 20.69 10.28 19.9 9.7 19.36L5.33 14.99C4.51 14.05 4.06 12.85 4.06 11.6L4.06 4.02C3.99 3.53 3.22 2.94 2.82 2.66C2.41 2.23 2.87 1.88 2.93 1.83L4.06 1.83L18.07 1.83L32.08 1.83L33.21 1.83C33.26 1.88 33.72 2.23 33.32 2.66C32.91 2.94 32.14 3.53 32.08 4.02L32.08 11.6C32.08 12.85 31.62 14.05 30.8 14.99L26.43 19.36C25.86 19.9 25.52 20.69 25.52 21.5C25.52 22.31 25.85 23.07 26.45 23.64L30.84 28.04C31.62 28.94 32.08 30.14 32.08 31.39L32.08 37.7C32.14 38.19 32.91 38.77 33.31 39.05C33.74 39.51 33.2 39.89 33.2 39.89Z"/>
+        <path class="hg-inner" d="M33.2 39.89L32.08 39.89L18.07 39.89L4.06 39.89L2.94 39.89C2.94 39.89 2.4 39.51 2.82 39.05C3.23 38.77 3.99 38.19 4.06 37.7L4.06 31.39C4.06 30.14 4.51 28.94 5.3 28.04L9.68 23.64C10.29 23.07 10.62 22.31 10.62 21.5C10.62 20.69 10.28 19.9 9.7 19.36L5.33 14.99C4.51 14.05 4.06 12.85 4.06 11.6L4.06 4.02C3.99 3.53 3.22 2.94 2.82 2.66C2.41 2.23 2.87 1.88 2.93 1.83L4.06 1.83L18.07 1.83L32.08 1.83L33.21 1.83C33.26 1.88 33.72 2.23 33.32 2.66C32.91 2.94 32.14 3.53 32.08 4.02L32.08 11.6C32.08 12.85 31.62 14.05 30.8 14.99L26.43 19.36C25.86 19.9 25.52 20.69 25.52 21.5C25.52 22.31 25.85 23.07 26.45 23.64L30.84 28.04C31.62 28.94 32.08 30.14 32.08 31.39L32.08 37.7C32.14 38.19 32.91 38.77 33.31 39.05C33.74 39.51 33.2 39.89 33.2 39.89Z"/>
+        <g class="hg-sand">
+          <path class="hs-ghost" d="M24.66 31.79L18.83 28.39L18.83 20.42L27.14 11.35C27.65 10.75 27.94 9.970 27.94 9.17L27.82 8.73C27.67 8.38 27.32 8.16 26.94 8.16L24.27 8.16L21.23 11.75C21.38 12.02 21.48 12.32 21.48 12.65C21.48 13.65 20.66 14.47 19.65 14.47C18.65 14.47 17.84 13.65 17.84 12.65C17.84 11.64 18.65 10.82 19.65 10.82C19.83 10.82 19.98 10.85 20.130 10.90L22.45 8.16L18.07 8.16L9.19 8.16C8.81 8.16 8.47 8.38 8.32 8.73L8.20 9.17C8.20 9.97 8.48 10.75 9.01 11.35L17.31 20.42L17.31 28.39L11.48 31.79C11.09 32 10.9 32.43 11 32.86C11.1 33.28 11.48 33.58 11.92 33.58L18.07 33.58L24.21 33.58C24.66 33.58 25.03 33.28 25.13 32.86C25.24 32.43 25.05 32 24.66 31.79Z" clip-path="url(#hs-bowl)"/>
+          <path class="hs-fill" d="M24.66 31.79L18.83 28.39L18.83 20.42L27.14 11.35C27.65 10.75 27.94 9.970 27.94 9.17L27.82 8.73C27.67 8.38 27.32 8.16 26.94 8.16L24.27 8.16L21.23 11.75C21.38 12.02 21.48 12.32 21.48 12.65C21.48 13.65 20.66 14.47 19.65 14.47C18.65 14.47 17.84 13.65 17.84 12.65C17.84 11.64 18.65 10.82 19.65 10.82C19.83 10.82 19.98 10.85 20.130 10.90L22.45 8.16L18.07 8.16L9.19 8.16C8.81 8.16 8.47 8.38 8.32 8.73L8.20 9.17C8.20 9.97 8.48 10.75 9.01 11.35L17.31 20.42L17.31 28.39L11.48 31.79C11.09 32 10.9 32.43 11 32.86C11.1 33.28 11.48 33.58 11.92 33.58L18.07 33.58L24.21 33.58C24.66 33.58 25.03 33.28 25.13 32.86C25.24 32.43 25.05 32 24.66 31.79Z" clip-path="url(#hs-top)"/>
+          <path class="hs-fill" d="M24.66 31.79L18.83 28.39L18.83 20.42L27.14 11.35C27.65 10.75 27.94 9.970 27.94 9.17L27.82 8.73C27.67 8.38 27.32 8.16 26.94 8.16L24.27 8.16L21.23 11.75C21.38 12.02 21.48 12.32 21.48 12.65C21.48 13.65 20.66 14.47 19.65 14.47C18.65 14.47 17.84 13.65 17.84 12.65C17.84 11.64 18.65 10.82 19.65 10.82C19.83 10.82 19.98 10.85 20.130 10.90L22.45 8.16L18.07 8.16L9.19 8.16C8.81 8.16 8.47 8.38 8.32 8.73L8.20 9.17C8.20 9.97 8.48 10.75 9.01 11.35L17.31 20.42L17.31 28.39L11.48 31.79C11.09 32 10.9 32.43 11 32.86C11.1 33.28 11.48 33.58 11.92 33.58L18.07 33.58L24.21 33.58C24.66 33.58 25.03 33.28 25.13 32.86C25.24 32.43 25.05 32 24.66 31.79Z" clip-path="url(#hs-bot)"/>
+          <g class="hs-grains"></g>
+        </g>
+        <path class="hg-frame" d="M33.2 39.89L32.08 39.89L18.07 39.89L4.06 39.89L2.94 39.89C2.94 39.89 2.4 39.51 2.82 39.05C3.23 38.77 3.99 38.19 4.06 37.7L4.06 31.39C4.06 30.14 4.51 28.94 5.3 28.04L9.68 23.64C10.29 23.07 10.62 22.31 10.62 21.5C10.62 20.69 10.28 19.9 9.7 19.36L5.33 14.99C4.51 14.05 4.06 12.85 4.06 11.6L4.06 4.02C3.99 3.53 3.22 2.94 2.82 2.66C2.41 2.23 2.87 1.88 2.93 1.83L4.06 1.83L18.07 1.83L32.08 1.83L33.21 1.83C33.26 1.88 33.72 2.23 33.32 2.66C32.91 2.94 32.14 3.53 32.08 4.02L32.08 11.6C32.08 12.85 31.62 14.05 30.8 14.99L26.43 19.36C25.86 19.9 25.52 20.69 25.52 21.5C25.52 22.31 25.85 23.07 26.45 23.64L30.84 28.04C31.62 28.94 32.08 30.14 32.08 31.39L32.08 37.7C32.14 38.19 32.91 38.77 33.31 39.05C33.74 39.51 33.2 39.89 33.2 39.89ZM33.77 36.88L33.77 31.39C33.77 29.74 33.17 28.14 32.08 26.89L27.64 22.44C27.36 22.17 27.21 21.85 27.21 21.5C27.21 21.15 27.36 20.83 27.62 20.58L32.04 16.15C33.17 14.86 33.77 13.27 33.77 11.61L33.77 4.84L35.73 2.51C36 2.21 36.14 1.6 36.06 1C36 .46 35.78 .07 35.51 0L.63 0C.36 .07 .14 .46 .07 1C0 1.6 .13 2.21 .4 2.51L2.36 4.84L2.36 11.61C2.36 13.27 2.96 14.86 4.1 16.15L8.52 20.58C8.78 20.83 8.92 21.15 8.92 21.5C8.92 21.85 8.78 22.17 8.5 22.44L4.06 26.89C2.96 28.14 2.36 29.74 2.36 31.39L2.36 36.88L.4 39.21C.13 39.51 0 40.12 .07 40.72C.14 41.32 .4 41.73 .71 41.73L35.43 41.73C35.73 41.73 35.99 41.32 36.06 40.72C36.14 40.12 36 39.51 35.73 39.21L33.77 36.88Z"/>
+      </g>
+    </svg>
     <div class="intro">
       <svg class="intro-mark" role="img" aria-label="Bartrainers"><use href="#wordmark"/></svg>
-      <!-- El reloj del logo: la copa es la arena. Baja el nivel de la copa, corre por el tallo y se acumula abajo. -->
-      <svg class="intro-hg" viewBox="-3 -3 42.2 47.73" aria-hidden="true">
-        <defs>
-          <clipPath id="ig-bowl"><rect id="ig-level" x="0" y="8.1" width="36.2" height="12.4"/></clipPath>
-          <clipPath id="ig-bowlzone"><rect x="0" y="7" width="36.2" height="13.5"/></clipPath>
-          <clipPath id="ig-stem"><rect x="0" y="20.4" width="36.2" height="14"/></clipPath>
-          <clipPath id="ig-bottom"><polygon points="18.07,22.4 25.6,23.8 31.2,29.3 31.9,31.4 31.9,37.3 4.2,37.3 4.2,31.4 4.9,29.3 10.5,23.8"/></clipPath>
-        </defs>
-        <g clip-path="url(#ig-bottom)"><rect id="ig-pile" class="ig-pile" x="0" y="37.3" width="36.2" height="0"/></g>
-        <path class="ig-frame" d="M33.2 39.89L32.08 39.89L18.07 39.89L4.06 39.89L2.94 39.89C2.94 39.89 2.4 39.51 2.82 39.05C3.23 38.77 3.99 38.19 4.06 37.7L4.06 31.39C4.06 30.14 4.51 28.94 5.3 28.04L9.68 23.64C10.29 23.07 10.62 22.31 10.62 21.5C10.62 20.69 10.28 19.9 9.7 19.36L5.33 14.99C4.51 14.05 4.06 12.85 4.06 11.6L4.06 4.02C3.99 3.53 3.22 2.94 2.82 2.66C2.41 2.23 2.87 1.88 2.93 1.83L4.06 1.83L18.07 1.83L32.08 1.83L33.21 1.83C33.26 1.88 33.72 2.23 33.32 2.66C32.91 2.94 32.14 3.53 32.08 4.02L32.08 11.6C32.08 12.85 31.62 14.05 30.8 14.99L26.43 19.36C25.86 19.9 25.52 20.69 25.52 21.5C25.52 22.31 25.85 23.07 26.45 23.64L30.84 28.04C31.62 28.94 32.08 30.14 32.08 31.39L32.08 37.7C32.14 38.19 32.91 38.77 33.31 39.05C33.74 39.51 33.2 39.89 33.2 39.89ZM33.77 36.88L33.77 31.39C33.77 29.74 33.17 28.14 32.08 26.89L27.64 22.44C27.36 22.17 27.21 21.85 27.21 21.5C27.21 21.15 27.36 20.83 27.62 20.58L32.04 16.15C33.17 14.86 33.77 13.27 33.77 11.61L33.77 4.84L35.73 2.51C36 2.21 36.14 1.6 36.06 1C36 .46 35.78 .07 35.51 0L.63 0C.36 .07 .14 .46 .07 1C0 1.6 .13 2.21 .4 2.51L2.36 4.84L2.36 11.61C2.36 13.27 2.96 14.86 4.1 16.15L8.52 20.58C8.78 20.83 8.92 21.15 8.92 21.5C8.92 21.85 8.78 22.17 8.5 22.44L4.06 26.89C2.96 28.14 2.36 29.74 2.36 31.39L2.36 36.88L.4 39.21C.13 39.51 0 40.12 .07 40.72C.14 41.32 .4 41.73 .71 41.73L35.43 41.73C35.73 41.73 35.99 41.32 36.06 40.72C36.14 40.12 36 39.51 35.73 39.21L33.77 36.88Z"/>
-        <path class="ig-outline" d="M24.66 31.79L18.83 28.39L18.83 20.42L27.14 11.35C27.65 10.75 27.94 9.970 27.94 9.17L27.82 8.73C27.67 8.38 27.32 8.16 26.94 8.16L24.27 8.16L21.23 11.75C21.38 12.02 21.48 12.32 21.48 12.65C21.48 13.65 20.66 14.47 19.65 14.47C18.65 14.47 17.84 13.65 17.84 12.65C17.84 11.64 18.65 10.82 19.65 10.82C19.83 10.82 19.98 10.85 20.130 10.90L22.45 8.16L18.07 8.16L9.19 8.16C8.81 8.16 8.47 8.38 8.32 8.73L8.20 9.17C8.20 9.97 8.48 10.75 9.01 11.35L17.31 20.42L17.31 28.39L11.48 31.79C11.09 32 10.9 32.43 11 32.86C11.1 33.28 11.48 33.58 11.92 33.58L18.07 33.58L24.21 33.58C24.66 33.58 25.03 33.28 25.13 32.86C25.24 32.43 25.05 32 24.66 31.79Z" clip-path="url(#ig-bowlzone)"/>
-        <path class="ig-cup" d="M24.66 31.79L18.83 28.39L18.83 20.42L27.14 11.35C27.65 10.75 27.94 9.970 27.94 9.17L27.82 8.73C27.67 8.38 27.32 8.16 26.94 8.16L24.27 8.16L21.23 11.75C21.38 12.02 21.48 12.32 21.48 12.65C21.48 13.65 20.66 14.47 19.65 14.47C18.65 14.47 17.84 13.65 17.84 12.65C17.84 11.64 18.65 10.82 19.65 10.82C19.83 10.82 19.98 10.85 20.130 10.90L22.45 8.16L18.07 8.16L9.19 8.16C8.81 8.16 8.47 8.38 8.32 8.73L8.20 9.17C8.20 9.97 8.48 10.75 9.01 11.35L17.31 20.42L17.31 28.39L11.48 31.79C11.09 32 10.9 32.43 11 32.86C11.1 33.28 11.48 33.58 11.92 33.58L18.07 33.58L24.21 33.58C24.66 33.58 25.03 33.28 25.13 32.86C25.24 32.43 25.05 32 24.66 31.79Z" clip-path="url(#ig-bowl)"/>
-        <path class="ig-cup" d="M24.66 31.79L18.83 28.39L18.83 20.42L27.14 11.35C27.65 10.75 27.94 9.970 27.94 9.17L27.82 8.73C27.67 8.38 27.32 8.16 26.94 8.16L24.27 8.16L21.23 11.75C21.38 12.02 21.48 12.32 21.48 12.65C21.48 13.65 20.66 14.47 19.65 14.47C18.65 14.47 17.84 13.65 17.84 12.65C17.84 11.64 18.65 10.82 19.65 10.82C19.83 10.82 19.98 10.85 20.130 10.90L22.45 8.16L18.07 8.16L9.19 8.16C8.81 8.16 8.47 8.38 8.32 8.73L8.20 9.17C8.20 9.97 8.48 10.75 9.01 11.35L17.31 20.42L17.31 28.39L11.48 31.79C11.09 32 10.9 32.43 11 32.86C11.1 33.28 11.48 33.58 11.92 33.58L18.07 33.58L24.21 33.58C24.66 33.58 25.03 33.28 25.13 32.86C25.24 32.43 25.05 32 24.66 31.79Z" clip-path="url(#ig-stem)"/>
-        <line class="ig-flow" x1="18.07" y1="20.8" x2="18.07" y2="28.2"/>
-      </svg>
+      <div class="intro-slot"><svg class="intro-static" viewBox="0 0 36.2 41.73" aria-hidden="true"><use href="#hourglass"/></svg></div>
       <p class="intro-line"><b>60 horas</b> te separan de trabajar donde quieras y vivir la vida que sueñas.</p>
     </div>
-    <h1 id="hero-title" class="hero-cross">Este serás tú <span>cuando acabes nuestro curso</span></h1>
+    <h1 id="hero-title" class="hero-cross"><span class="hc-track"><span class="hc-item">Este serás tú <span class="hc-acc">cuando acabes nuestro curso</span></span><span class="hc-item" aria-hidden="true">Este serás tú <span class="hc-acc">cuando acabes nuestro curso</span></span></span></h1>
     <div class="hero-foot">
       <p class="hero-lead">El único curso del mundo enfocado 100% en la práctica: 60 horas en tu propia barra, en Gràcia, Barcelona, para trabajar en los mejores bares del mundo.</p>
-      <a class="btn btn-cream" href="#prueba" data-lead="arranque">Reserva tu clase de prueba gratis</a>
+      <a class="btn btn-cream" href="#prueba" data-lead="arranque"><svg class="btn-hg" aria-hidden="true"><use href="#hourglass"/></svg>Reserva tu clase de prueba gratis</a>
     </div>
   </div>
 </section>
@@ -108,11 +111,11 @@
     <li><b>Te da miedo</b> irte sin saber hacer nada ni hablar el idioma.</li>
   </ul>
   <p class="problema-turn">Te tendemos la mano. Con una técnica impecable, la barra te lleva a cualquier parte.</p>
-  <a class="btn btn-cream problema-cta" href="#prueba" data-lead="camino">Empieza con una clase gratis</a>
+  <a class="btn btn-cream problema-cta" href="#prueba" data-lead="camino"><svg class="btn-hg" aria-hidden="true"><use href="#hourglass"/></svg>Empieza con una clase gratis</a>
 </section>
 
 <!-- 3. TU PRIMER EJERCICIO: free pour a dos manos -->
-<section class="reto" id="reto" aria-labelledby="reto-title">
+<section class="reto field" id="reto" aria-labelledby="reto-title">
   <div class="reto-text">
     <h2 id="reto-title" class="h2">Sirve a dos manos</h2>
     <p class="lead">Dos botellas y sin medidor: 30&nbsp;ml en el vaso de la izquierda y 45&nbsp;ml en el de la derecha, a la vez. Mantén pulsados los dos botones a la vez y suelta cada uno cuando creas que llegas. En el móvil, con los pulgares; en el ordenador, con las teclas F y J.</p>
@@ -168,17 +171,17 @@
     <div class="ritmo-a">
       <p class="ritmo-big"><output id="ritmo-w">4</output><span id="ritmo-wl">semanas</span></p>
       <p class="ritmo-end" id="ritmo-end">Las 60 horas del curso, a tu ritmo.</p>
-      <a class="btn btn-cream" href="#prueba" data-lead="ritmo" id="ritmo-cta">Quiero empezar</a>
+      <a class="btn btn-cream" href="#prueba" data-lead="ritmo" id="ritmo-cta"><svg class="btn-hg" aria-hidden="true"><use href="#hourglass"/></svg>Quiero empezar</a>
     </div>
   </div>
 </section>
 
 <!-- 4b. LA APP: la teoría en el móvil, la escuela 100% práctica -->
-<section class="app-sec" aria-labelledby="app-title">
+<section class="app-sec field" aria-labelledby="app-title">
   <div class="app-text">
     <h2 id="app-title" class="h2">La teoría, en tu móvil</h2>
     <p class="lead">El único curso del mundo enfocado 100% en la práctica. Todo lo que se estudia está en la app de Bartrainers, así que en la escuela solo haces barra. Y la app sigue contigo cuando terminas.</p>
-    <a class="btn btn-black" href="#prueba" data-lead="app">Pruébalo en una clase gratis</a>
+    <a class="btn btn-black" href="#prueba" data-lead="app"><svg class="btn-hg" aria-hidden="true"><use href="#hourglass"/></svg>Pruébalo en una clase gratis</a>
   </div>
   <ul class="app-list">
     <li><b>Recetario</b>Los cócteles del curso con sus medidas, su técnica y su vaso.</li>
@@ -210,20 +213,20 @@
 <section class="marquee" aria-labelledby="marquee-title">
   <h2 id="marquee-title" class="marquee-title">Barras diseñadas con el método</h2>
   <div class="marquee-view">
-    <ul class="marquee-track"><li>Paradiso<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>El Doble<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Solange<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Boutique Bar<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Niño Viejo<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Alegra<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Parodia<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Hotel Heart Ibiza<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li></ul>
-    <ul class="marquee-track" aria-hidden="true"><li>Paradiso<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>El Doble<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Solange<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Boutique Bar<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Niño Viejo<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Alegra<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Parodia<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Hotel Heart Ibiza<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li></ul>
+    <ul class="marquee-track"><li><img class="ml-paradiso" src="media/logos/paradiso.png" alt="Paradiso" width="1060" height="200" loading="lazy"><svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>El Doble<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li><img class="ml-solange" src="media/logos/solange.png" alt="Solange" width="760" height="200" loading="lazy"><svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Boutique Bar<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li><img class="ml-nino-viejo" src="media/logos/nino-viejo.png" alt="Niño Viejo" width="190" height="200" loading="lazy"><svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Alegra<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Parodia<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Hotel Heart Ibiza<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li></ul>
+    <ul class="marquee-track" aria-hidden="true"><li><img class="ml-paradiso" src="media/logos/paradiso.png" alt="Paradiso" width="1060" height="200" loading="lazy"><svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>El Doble<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li><img class="ml-solange" src="media/logos/solange.png" alt="Solange" width="760" height="200" loading="lazy"><svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Boutique Bar<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li><img class="ml-nino-viejo" src="media/logos/nino-viejo.png" alt="Niño Viejo" width="190" height="200" loading="lazy"><svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Alegra<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Parodia<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li><li>Hotel Heart Ibiza<svg class="sep" aria-hidden="true"><use href="#hourglass"/></svg></li></ul>
   </div>
 </section>
 
 <!-- 6. TU PLAN: tres pasos, sobre el crema de la marca -->
-<section class="plan3" aria-labelledby="plan3-title">
+<section class="plan3 field" aria-labelledby="plan3-title">
   <h2 id="plan3-title" class="h2">Tres pasos hasta tu barra</h2>
   <ol class="plan3-list">
     <li><span class="p3n" aria-hidden="true">1</span><h3>Prueba una clase gratis</h3><p>Descubre si la barra es lo tuyo: te pones detrás de una estación con un profesor. Sin compromiso.</p></li>
     <li><span class="p3n" aria-hidden="true">2</span><h3>Entrena a tu ritmo</h3><p>60 horas en tu propia estación, en tu horario, por objetivos y sin lesiones.</p></li>
     <li><span class="p3n" aria-hidden="true">3</span><h3>Sal al mundo</h3><p>Con tu vídeo currículum, la bolsa de trabajo nacional e internacional y la escuela detrás.</p></li>
   </ol>
-  <a class="btn btn-black" href="#prueba" data-lead="plan">Empieza por la clase gratis</a>
+  <a class="btn btn-black" href="#prueba" data-lead="plan"><svg class="btn-hg" aria-hidden="true"><use href="#hourglass"/></svg>Empieza por la clase gratis</a>
 </section>
 
 <!-- 7. CURSOS -->
@@ -250,7 +253,7 @@
       <p class="plan-gets"><b>Incluye:</b> dossier de recetas, abridor Bartrainers, pour test y diploma.</p>
       <div class="plan-foot">
         <p class="plan-price">850&nbsp;€<small>Curso completo, 60 horas</small></p>
-        <a class="btn btn-cream" href="#prueba" data-lead="inicial">Prueba gratis</a>
+        <a class="btn btn-cream" href="#prueba" data-lead="inicial"><svg class="btn-hg" aria-hidden="true"><use href="#hourglass"/></svg>Prueba gratis</a>
       </div>
     </article>
     <article class="plan plan-cream">
@@ -281,7 +284,7 @@
 </section>
 
 <!-- 8. EMPRESAS (adelanto; tendrá su propia página) -->
-<section class="empresas" id="empresas" aria-labelledby="empresas-title">
+<section class="empresas field" id="empresas" aria-labelledby="empresas-title">
   <div class="empresas-text">
     <h2 id="empresas-title" class="h2">Para bares y hoteles</h2>
     <p class="lead">Formamos a tu equipo con el mismo método, diseñamos tu barra para trabajar más rápido y te ayudamos a encontrar bartenders.</p>
@@ -323,11 +326,10 @@
 </section>
 
 <!-- 10. TU TURNO: el reloj se da la vuelta y el formulario -->
-<section class="cta" id="prueba" aria-labelledby="cta-title">
+<section class="cta field" id="prueba" aria-labelledby="cta-title">
   <div class="cta-clock">
     <img class="cta-bg" src="https://bartrainers.es/wp-content/uploads/2026/10/bartender-escuela-cocteleria-bartrainers-barcelona-683x1024.webp" alt="Bartender sirviendo en la escuela Bartrainers de Barcelona" width="683" height="1024" loading="lazy">
     <svg class="cta-glass" viewBox="0 0 36.2 41.73" aria-hidden="true"><use href="#hourglass"/></svg>
-    <p class="cta-elapsed">Llevas <b id="elapsed">un rato</b> en esta página.</p>
   </div>
   <div class="cta-box">
     <h2 id="cta-title" class="h2">Tu turno</h2>
@@ -347,7 +349,7 @@
       <label>Día que te viene (opcional)<input name="day" type="date"></label>
       <label class="check"><input name="consent" type="checkbox" required><span>Acepto que Bartrainers me contacte sobre la clase. <a href="https://bartrainers.es/politica-de-privacidad/" target="_blank" rel="noopener">Política de privacidad</a></span></label>
       <p class="form-msg" aria-live="polite"></p>
-      <button class="btn btn-cream btn-block" type="submit">Reservar mi clase gratis</button>
+      <button class="btn btn-cream btn-block" type="submit"><svg class="btn-hg" aria-hidden="true"><use href="#hourglass"/></svg>Reservar mi clase gratis</button>
     </form>
   </div>
 </section>
@@ -371,12 +373,12 @@
     <input name="day" type="hidden">
     <label class="check"><input name="consent" type="checkbox" required><span>Acepto que Bartrainers me contacte sobre la clase. <a href="https://bartrainers.es/politica-de-privacidad/" target="_blank" rel="noopener">Política de privacidad</a></span></label>
     <p class="form-msg" aria-live="polite"></p>
-    <button class="btn btn-cream btn-block" type="submit">Reservar mi clase gratis</button>
+    <button class="btn btn-cream btn-block" type="submit"><svg class="btn-hg" aria-hidden="true"><use href="#hourglass"/></svg>Reservar mi clase gratis</button>
   </form>
 </dialog>
 
 <!-- En el móvil, el botón siempre a mano -->
-<a class="sticky-cta" href="#prueba" data-lead="barra-movil">Clase de prueba gratis</a>
+<a class="sticky-cta" href="#prueba" data-lead="barra-movil"><svg class="btn-hg" aria-hidden="true"><use href="#hourglass"/></svg>Clase de prueba gratis</a>
 
 </main>
 
