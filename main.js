@@ -30,25 +30,30 @@
     s1 = Math.max(W / WAIST, Hh / (HOLE_H * 0.55)) * 1.35; // al final la cintura es más ancha que la pantalla
   };
 
-  // Estado del reloj: k = 0 copa llena y pie vacío; k = 1 copa vacía y pie lleno.
-  const BOWL_TOP = 8.1, BOWL_H = 12.4, FOOT_BOTTOM = 33.7, FOOT_H = 5.3, STEM_TOP = 20.6;
-  let k = 0, rot = 180, p = 0, running = false;
+  // Estado del reloj: k = 0, la copa de arriba llena y la de abajo vacía; k = 1, al revés.
+  // La copa de abajo es la de arriba girada media vuelta, así que cada vuelta es de 180° y encaja exacta.
+  const BOWL_TOP = 8.16, BOWL_H = 12.26, RC = [18.1, 20.865], STEM_TOP = 20.6;
+  const ghost = mask?.querySelector('.hs-ghost'), olive = mask?.querySelector('.hs-olive'), pileFill = mask?.querySelector('.hs-pilefill');
+  let k = 0, rot = 0, p = 0, running = false, oliveOn = 0;
   const setSand = () => {
-    const kk = clamp(k), top = BOWL_TOP + BOWL_H * Math.pow(kk, 0.8);
-    level?.setAttribute('y', top.toFixed(3)); level?.setAttribute('height', Math.max(0, BOWL_TOP + BOWL_H - top).toFixed(3));
-    const ph = FOOT_H * Math.pow(kk, 1.15);
-    pile?.setAttribute('y', (FOOT_BOTTOM - ph).toFixed(3)); pile?.setAttribute('height', ph.toFixed(3));
+    const kk = clamp(k), rest = Math.sqrt(1 - kk); // el cuenco es un triángulo: el nivel baja deprisa al final
+    const top = BOWL_TOP + BOWL_H * (1 - rest);
+    level?.setAttribute('y', top.toFixed(3)); level?.setAttribute('height', (BOWL_TOP + BOWL_H - top).toFixed(3));
+    const fillTo = BOWL_H * (1 - rest); // abajo se llena desde la boca de la copa (que queda abajo) hacia la punta
+    pile?.setAttribute('height', fillTo.toFixed(3));
+    ghost && (ghost.style.opacity = (0.45 * (1 - Math.pow(kk, 4))).toFixed(3));
+    olive?.setAttribute('opacity', oliveOn.toFixed(3)); pileFill && (pileFill.style.opacity = (1 - oliveOn).toFixed(3));
   };
-  // Granos que caen por el tallo: aceleran al caer, con un leve temblor.
+  const surfaceY = () => 2 * RC[1] - (BOWL_TOP + BOWL_H * (1 - Math.sqrt(1 - clamp(k)))) - 0.25; // superficie de la arena abajo
+  // Granos que caen desde la punta de la copa: aceleran al caer, con un leve temblor.
   const GN = 16, gEls = [];
-  if (live) for (let i = 0; i < GN; i++) { const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); el.setAttribute('r', (0.28 + Math.random() * 0.14).toFixed(2)); grains.appendChild(el); gEls.push({ el, ph: i / GN, jx: (Math.random() - .5) * 0.3 }); }
+  if (live) for (let i = 0; i < GN; i++) { const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); el.setAttribute('r', (0.26 + Math.random() * 0.14).toFixed(2)); grains.appendChild(el); gEls.push({ el, ph: i / GN, jx: (Math.random() - .5) * 0.3 }); }
   const drawGrains = t => {
-    const surface = FOOT_BOTTOM - FOOT_H * Math.pow(clamp(k), 1.15) - 0.2, len = surface - STEM_TOP;
-    const on = running && k > 0.01 && k < 0.995;
+    const len = surfaceY() - STEM_TOP, on = running && k > 0.005 && k < 0.995 && len > 0.4;
     gEls.forEach(o => {
       if (!on) { o.el.setAttribute('opacity', '0'); return; }
       const u = (t / 900 + o.ph) % 1, y = STEM_TOP + len * u * u;
-      o.el.setAttribute('cx', (CX + o.jx * u).toFixed(3)); o.el.setAttribute('cy', y.toFixed(3));
+      o.el.setAttribute('cx', (18.07 + o.jx * u).toFixed(3)); o.el.setAttribute('cy', y.toFixed(3));
       o.el.setAttribute('opacity', (u < .08 ? u / .08 : 1).toFixed(2));
     });
   };
@@ -57,30 +62,29 @@
     const e = ease(clamp((p - 0.06) / 0.5));          // apertura del marco
     const sc = s0 * Math.pow(s1 / s0, e);              // crece en proporción, como un zoom de cámara
     const cx = c0[0] + (W / 2 - c0[0]) * e, cy = c0[1] + (Hh / 2 - c0[1]) * e;
-    const r = rot * (1 - clamp(p / 0.06));             // si empiezas a bajar a mitad de un giro, se endereza
-    g.setAttribute('transform', `translate(${cx.toFixed(2)} ${cy.toFixed(2)}) rotate(${r.toFixed(2)}) scale(${sc.toFixed(4)}) translate(${-CX} ${-CY})`);
+    const r = rot * (1 - clamp(p / 0.06));             // si empiezas a bajar a mitad de una vuelta, se endereza
+    g.setAttribute('transform', `translate(${cx.toFixed(2)} ${cy.toFixed(2)}) scale(${sc.toFixed(4)}) translate(${-CX} ${-CY}) rotate(${r.toFixed(2)} ${RC[0]} ${RC[1]})`);
     inner.style.opacity = (1 - clamp((p - 0.02) / 0.1)).toFixed(3);
     sand.style.opacity = (1 - clamp(p / 0.08)).toFixed(3);
     drawGrains(t);
   };
 
-  // Ciclo: se vacía en 9 s, respira un momento y da una vuelta entera lenta mientras la arena vuelve arriba.
-  const DRAIN = 9000, REST = 900, SPIN = 2200;
+  // Ciclo: la copa de arriba se vacía en 10 s y llena la de abajo; al llenarse aparece la oliva,
+  // el contorno de arriba se ha ido, y el reloj da media vuelta: la copa llena queda arriba y vuelta a empezar.
+  const DRAIN = 10000, OLIVE = 700, HOLD = 600, FLIP = 1500;
   let phase = 'enter', t0 = 0;
-  const spinEase = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const flipEase = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const tick = now => {
-    if (!t0) t0 = now;
+    if (!t0) { t0 = now; if (phase === 'enter') { k = 1; oliveOn = 1; } }
     const dt = now - t0;
-    if (phase === 'enter') { // llega boca abajo (la arena abajo) y se da la vuelta
-      rot = 180 * (1 - spinEase(clamp((dt - 500) / 1700)));
-      if (dt > 2200) { phase = 'drain'; t0 = now; hero.classList.add('counting'); running = true; }
+    if (phase === 'enter' || phase === 'flip') { // la copa llena está abajo: media vuelta
+      const x = clamp((dt - (phase === 'enter' ? 500 : 0)) / FLIP);
+      rot = 180 * flipEase(x);
+      if (x >= 1) { rot = 0; k = 0; oliveOn = 0; phase = 'drain'; t0 = now; running = true; hero.classList.add('counting'); }
     } else if (phase === 'drain') {
-      k = clamp(dt / DRAIN); if (k >= 1) { phase = 'rest'; t0 = now; running = false; }
-    } else if (phase === 'rest') {
-      if (dt > REST) { phase = 'spin'; t0 = now; }
-    } else if (phase === 'spin') {
-      const x = clamp(dt / SPIN); rot = -360 * spinEase(x); k = 1 - spinEase(clamp((x - .25) / .5));
-      if (x >= 1) { rot = 0; k = 0; phase = 'drain'; t0 = now; running = true; }
+      k = clamp(dt / DRAIN); if (k >= 1) { phase = 'olive'; t0 = now; running = false; }
+    } else if (phase === 'olive') {
+      oliveOn = ease(clamp(dt / OLIVE)); if (dt > OLIVE + HOLD) { phase = 'flip'; t0 = now; }
     }
     setSand(); paintHero(now);
     requestAnimationFrame(tick);
