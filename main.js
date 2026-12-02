@@ -97,6 +97,8 @@
   const groups = [
     ['.reto', ['.h2', '.lead', '.pour-best', '.pour-stage', '.pour-btn']],
     ['.method', ['.h2', '.lead', '.method-figure', '.method-steps li']],
+    ['.comanda', ['.h2', '.lead', '.clock', '.st', '.ticket']],
+    ['.cvs', ['.h2', '.lead', '.cv-grid li']],
     ['.vicente', ['.quote', '.h3', '.body', '.bars li']],
     ['.stat', ['.stat-figure', '.h3', '.body']],
     ['.pricing', ['.pricing-title', '.plan']],
@@ -223,6 +225,154 @@
   drawMethod();
   let lastV = innerWidth <= 700;
   addEventListener('resize', () => { const v = innerWidth <= 700; if (v !== lastV) { lastV = v; drawMethod(); } });
+
+  /* ---------- 4b. El reloj vivo: gira, mide y se monta una comanda entera ---------- */
+  // Pasos sacados del constructor de comandas de la app (estacion.js, método de la escuela):
+  // Daiquiri, Negroni, Mojito y Margarita. [puesto, lo que cae, cuánto sube el líquido o qué pasa]
+  const STEPS = [
+    { ms: 1900, en: [[0, 'Enfriar', 'cold'], [3, 'Enfriar', 'cold']] },
+    { ms: 1700, en: [[0, 'Azúcar · 4 beats', .1], [2, 'Azúcar y menta', .08]] },
+    { ms: 1700, en: [[0, 'Lima · 4 beats', .18], [2, 'Lima · 4 beats', .14], [3, 'Lima · 3 beats', .14]] },
+    { ms: 1300, en: [[3, 'Triple sec · 3', .14]] },
+    { ms: 1300, en: [[1, 'Ginebra · 4', .25]] },
+    { ms: 1300, en: [[3, 'Tequila · 8', .32]] },
+    { ms: 1600, en: [[0, 'Ron blanco · 8', .4], [2, 'Ron blanco · 8', .3]] },
+    { ms: 1300, en: [[1, 'Vermut rojo · 4', .25]] },
+    { ms: 1300, en: [[1, 'Campari · 4', .25]] },
+    { ms: 1800, en: [[1, 'Hielo', 'ice'], [2, 'Hielo', 'ice']] },
+    { ms: 2100, en: [[0, 'Shake', 'shake'], [3, 'Shake', 'shake']] },
+    { ms: 2000, en: [[0, 'Lima', 'done'], [1, 'Naranja', 'done'], [2, 'Soda y menta', .2], [2, '', 'done'], [3, 'Sal y lima', 'done']] },
+    { ms: 1600, en: [] },
+  ];
+  const GLASS = {
+    martini: { line: 'M8 14H52L30 46V80M18 80H42', in: '10,15.5 50,15.5 30,44', top: 15.5, bot: 44, ice: [], deco: [49, 13, 4.5] },
+    bajo: { line: 'M12 34V80Q12 83 15 83H45Q48 83 48 80V34', in: '13.4,35 46.6,35 46.6,81.6 13.4,81.6', top: 35, bot: 81.6, ice: [[17, 52, 11], [30, 56, 11], [22, 66, 11], [34, 68, 10]], deco: [46, 35, 6] },
+    collins: { line: 'M18 10V82Q18 85 21 85H39Q42 85 42 82V10', in: '19.4,11 40.6,11 40.6,83.6 19.4,83.6', top: 11, bot: 83.6, ice: [[21, 30, 9], [30, 38, 9], [22, 47, 9], [30, 56, 9], [22, 65, 9], [30, 72, 8]], deco: [40, 11, 4.5] },
+    margarita: { line: 'M6 16H54Q52 27 40 30Q32 32 31 42V80M29 42Q28 32 20 30Q8 27 6 16M20 80H40', in: '8,17.5 52,17.5 46,26 38,29.5 32,32 30,41 28,32 22,29.5 14,26', top: 17.5, bot: 41, ice: [], deco: [52, 15, 4.5] },
+  };
+  const comanda = document.querySelector('.comanda');
+  if (comanda) {
+    const stations = [...comanda.querySelectorAll('.st')];
+    const items = [...comanda.querySelectorAll('.ticket li')];
+    const hg = comanda.querySelector('.hourglass');
+    const turn = comanda.querySelector('.hg-turn');
+    const sTop = comanda.querySelector('.sand-top'), sBot = comanda.querySelector('.sand-bottom');
+    const stepN = comanda.querySelector('.clock-n'), stepT = comanda.querySelector('.clock-t');
+    const again = comanda.querySelector('.clock-again');
+    const NS = 'http://www.w3.org/2000/svg';
+    const levels = [0, 0, 0, 0];
+
+    stations.forEach((st, p) => {
+      const g = GLASS[st.dataset.glass];
+      const svg = st.querySelector('svg');
+      const id = 'gl' + p;
+      svg.innerHTML = `<defs><clipPath id="${id}"><polygon points="${g.in}"/></clipPath></defs>
+        <g clip-path="url(#${id})"><rect class="g-liq" x="0" width="60" y="${g.bot}" height="0" fill="${st.dataset.color}" opacity=".92"/>
+        ${g.ice.map(([x, y, s]) => `<rect class="g-ice" x="${x}" y="${y}" width="${s}" height="${s}" rx="1.5"/>`).join('')}</g>
+        <path class="g-line" d="${g.line}"/><circle class="g-deco" cx="${g.deco[0]}" cy="${g.deco[1]}" r="${g.deco[2]}"/>`;
+      st._liq = svg.querySelector('.g-liq'); st._g = g;
+    });
+    const setLevel = (p, v) => {
+      levels[p] = Math.min(v, 0.95);
+      const st = stations[p], g = st._g, h = (g.bot - g.top) * levels[p];
+      st._liq.setAttribute('y', (g.bot - h).toFixed(2)); st._liq.setAttribute('height', h.toFixed(2));
+    };
+    const sand = f => { // f: 0 = arena arriba, 1 = arena abajo
+      sTop.setAttribute('y', (4.2 + 17.3 * f).toFixed(2)); sTop.setAttribute('height', (17.3 * (1 - f)).toFixed(2));
+      sBot.setAttribute('y', (37.6 - 16.1 * f).toFixed(2)); sBot.setAttribute('height', (16.1 * f).toFixed(2));
+    };
+    let run = 0, raf2 = 0;
+    const total = STEPS.reduce((a, s) => a + s.ms, 0);
+
+    const reset = () => {
+      stations.forEach((st, p) => { st.classList.remove('cold', 'iced', 'done', 'shake'); setLevel(p, 0); st.querySelector('.chip').classList.remove('on'); });
+      items.forEach(li => li.classList.remove('now', 'past'));
+      hg.classList.remove('served', 'running');
+      sBot.style.opacity = '';
+      again.hidden = true;
+    };
+    const showStep = i => {
+      items.forEach((li, k) => { li.classList.toggle('now', k === i); li.classList.toggle('past', k < i); });
+      stepN.textContent = `Paso ${i + 1} de ${STEPS.length}`;
+      stepT.textContent = items[i].textContent;
+      stations.forEach(st => st.querySelector('.chip').classList.remove('on'));
+      STEPS[i].en.forEach(([p, label, what]) => {
+        const st = stations[p], chip = st.querySelector('.chip');
+        if (label) { chip.textContent = label; chip.classList.add('on'); }
+        if (typeof what === 'number') setLevel(p, levels[p] + what);
+        else if (what === 'cold') st.classList.add('cold');
+        else if (what === 'ice') st.classList.add('iced');
+        else if (what === 'done') { st.classList.add('done'); st.classList.remove('cold'); }
+        else if (what === 'shake') { st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); }
+      });
+    };
+    const finish = () => {
+      hg.classList.remove('running'); hg.classList.add('served'); sand(1); sBot.style.opacity = '.25';
+      items.forEach(li => { li.classList.remove('now'); li.classList.add('past'); });
+      stations.forEach(st => st.querySelector('.chip').classList.remove('on'));
+      stepN.textContent = 'Servida';
+      stepT.textContent = 'Cuatro cócteles, cada botella una sola vez.';
+      again.hidden = false;
+    };
+    const play = () => {
+      const token = ++run;
+      cancelAnimationFrame(raf2);
+      reset(); sand(1);
+      stepN.textContent = 'Gira el reloj'; stepT.textContent = items[0].textContent;
+      // 1) El reloj gira 180° (la arena de abajo pasa arriba)…
+      turn.classList.add('flip');
+      setTimeout(() => {
+        if (token !== run) return;
+        turn.classList.remove('flip'); sand(0); hg.classList.add('running');
+        // 2) …y empieza a medir mientras se monta la comanda.
+        const t0 = performance.now();
+        const drain = now => { if (token !== run) return; const f = Math.min((now - t0) / total, 1); sand(f); if (f < 1) raf2 = requestAnimationFrame(drain); };
+        raf2 = requestAnimationFrame(drain);
+        let t = 0;
+        STEPS.forEach((s, i) => { setTimeout(() => { if (token === run) showStep(i); }, t); t += s.ms; });
+        setTimeout(() => { if (token === run) finish(); }, t);
+      }, 1150);
+    };
+    const finalState = () => { // sin animaciones: la comanda servida y el ticket completo
+      reset();
+      STEPS.forEach((s, i) => s.en.forEach(([p, , what]) => {
+        if (typeof what === 'number') setLevel(p, levels[p] + what);
+        else if (what === 'ice') stations[p].classList.add('iced');
+        else if (what === 'done') stations[p].classList.add('done');
+      }));
+      finish();
+    };
+    again.addEventListener('click', () => { if (reduce) finalState(); else play(); });
+    if (reduce || !('IntersectionObserver' in window)) finalState();
+    else {
+      sand(1);
+      const io2 = new IntersectionObserver(([en]) => { if (en.isIntersecting) { io2.disconnect(); play(); } }, { threshold: 0.45 });
+      io2.observe(comanda.querySelector('.comanda-stage'));
+    }
+  }
+
+  /* ---------- 4c. Vídeo currículums: YouTube solo se carga al pulsar (sin cookies hasta entonces) ---------- */
+  const modal = document.getElementById('cv-modal');
+  const modalBox = modal?.querySelector('.cv-modal-frame');
+  const closeModal = () => { if (!modal) return; if (modal.open) modal.close(); modalBox.replaceChildren(); lastCv?.focus(); };
+  let lastCv = null;
+  // Al cerrar se quita el iframe (para el vídeo); solo si sigue cerrada, por si se ha vuelto a abrir enseguida.
+  modal?.addEventListener('close', () => { if (!modal.open) closeModal(); });
+  modal?.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+  modal?.querySelector('.cv-close')?.addEventListener('click', closeModal);
+  document.querySelectorAll('.cv[data-yt]').forEach(btn => btn.addEventListener('click', () => {
+    const id = btn.dataset.yt;
+    if (!/^[\w-]{11}$/.test(id) || !modal) return;
+    lastCv = btn;
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+    f.title = btn.getAttribute('aria-label') || 'Vídeo currículum';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    modalBox.replaceChildren(f);
+    if (typeof modal.showModal === 'function') modal.showModal();
+    else window.open(`https://www.youtube.com/watch?v=${id}`, '_blank', 'noopener');
+  }));
 
   /* ---------- 5. Formulario → WhatsApp con el mensaje escrito ---------- */
   const form = document.getElementById('reply-form');
