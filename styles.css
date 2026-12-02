@@ -111,9 +111,16 @@ section[id] { scroll-margin-top: 72px; }
 }
 .hero-lead { max-width: 25em; font-size: var(--t-body); font-weight: 300; color: var(--paper); }
 .js .hero:not(.ready) .hero-foot { opacity: 0; transform: translateY(12px); }
-.hero-count { position: absolute; right: var(--pad); top: clamp(84px, 13vh, 130px); display: grid; justify-items: end; gap: 4px; text-align: right; transition: opacity .8s .9s; }
-.hc-time { font-family: var(--serif); font-style: italic; font-weight: 300; font-size: var(--t-num); line-height: 1; color: var(--cream); font-variant-numeric: tabular-nums lining-nums; }
-.hc-label { font-size: var(--t-small); font-weight: 500; letter-spacing: .04em; }
+.hero-count { position: absolute; right: var(--pad); top: clamp(84px, 13vh, 130px); display: grid; justify-items: end; gap: 14px; text-align: right; transition: opacity .8s .9s; }
+.hg { --p: 0; width: clamp(52px, 4.6vw, 80px); height: auto; overflow: visible; transform: rotate(var(--rot, 180deg)); transition: transform 1.3s cubic-bezier(.6, 0, .2, 1); }
+.hg-frame { fill: var(--paper); }
+.hg-sand { fill: var(--cream); }
+.hg-top { transform: translateY(calc(var(--p) * 15.5px)); }
+.hg-bot { transform: translateY(calc(var(--p) * -11px)); }
+.hg-stream { stroke: var(--cream); stroke-width: .7; opacity: 0; transition: opacity .3s; }
+.hg.run-down .hg-down { opacity: 1; }
+.hc-label { max-width: 15.5em; font-size: var(--t-small); font-weight: 400; line-height: 1.45; }
+.hc-label b { font-weight: 600; color: var(--cream); }
 .js .hero:not(.ready) .hero-count { opacity: 0; }
 
 /* ---------- 2. Reto free pour ---------- */
@@ -136,9 +143,9 @@ section[id] { scroll-margin-top: 72px; }
   position: absolute; inset: 0; background: var(--cream);
   transform: scaleY(0); transform-origin: bottom;
 }
-.target { position: absolute; left: 0; right: 0; bottom: 50%; border-top: 2px solid var(--paper); opacity: 0; transition: opacity .3s; }
+.target { position: absolute; left: 0; right: 0; bottom: 50%; border-top: 2px solid var(--paper); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
 .target span { position: absolute; right: 8px; top: 4px; font-size: var(--t-small); font-weight: 600; }
-.glass.show .target { opacity: 1; }
+.glass.show .target { opacity: 1; visibility: visible; }
 .pour-ml { font-family: var(--serif); font-style: italic; font-size: var(--t-num); line-height: 1; font-weight: 300; font-variant-numeric: tabular-nums lining-nums; }
 .pour-verdict { min-height: 3.2em; text-align: center; }
 .pour-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -234,7 +241,23 @@ section[id] { scroll-margin-top: 72px; }
 .vicente-photo img { width: 100%; height: 100%; max-height: 980px; object-fit: cover; }
 .vicente-text { display: grid; align-content: center; gap: 28px; padding: var(--gap) var(--pad); }
 .quote p { font-family: var(--serif); font-style: italic; font-size: clamp(24px, 2.5vw, 36px); line-height: 1.25; font-weight: 400; color: var(--cream); }
-.bars { display: flex; flex-wrap: wrap; gap: 10px 32px; font-size: var(--t-lead); font-weight: 300; padding-top: 20px; }
+/* La app: la teoría en el móvil */
+.app-sec { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(40px, 5vw, 72px) var(--gap); align-items: start; padding: var(--gap) var(--pad); background: var(--paper); color: var(--black); }
+.app-text { display: grid; gap: 24px; }
+.app-list { display: grid; gap: clamp(22px, 2.6vw, 34px); }
+.app-list li { display: grid; grid-template-columns: minmax(9em, 1fr) 2fr; gap: 4px 28px; align-items: baseline; color: #3a3833; }
+.app-list b { font-size: var(--t-h3); font-weight: 500; letter-spacing: -.02em; color: var(--blue); }
+
+/* Cinta de barras que se mueve sola */
+.marquee { display: grid; gap: 28px; padding: clamp(56px, 7vw, 104px) 0; background: var(--black); overflow: hidden; }
+.marquee-title { padding: 0 var(--pad); font-size: var(--t-h3); font-weight: 400; letter-spacing: -.02em; }
+.marquee-view { display: flex; width: max-content; }
+.marquee-track { display: flex; flex: none; align-items: center; animation: marquee 38s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-track li { display: flex; align-items: center; gap: clamp(28px, 3.4vw, 56px); padding-right: clamp(28px, 3.4vw, 56px); white-space: nowrap; font-size: clamp(34px, 4.6vw, 72px); font-weight: 300; letter-spacing: -.04em; color: var(--paper); }
+.marquee-track li img { height: clamp(40px, 5vw, 72px); width: auto; }
+.marquee .sep { width: .42em; height: .48em; color: var(--cream); fill: currentColor; }
+@keyframes marquee { to { transform: translateX(-100%); } }
 
 /* ---------- 5. 60 horas ---------- */
 .stat { position: relative; min-height: 88vh; display: grid; align-items: end; overflow: hidden; }
@@ -308,7 +331,7 @@ section[id] { scroll-margin-top: 72px; }
 
 /* ---------- Tableta ---------- */
 @media (max-width: 1000px) {
-  .reto, .method-head, .vicente, .faq, .cta, .problema, .ritmo, .empresas { grid-template-columns: 1fr; }
+  .reto, .method-head, .vicente, .faq, .cta, .problema, .ritmo, .empresas, .app-sec, .app-list li { grid-template-columns: 1fr; }
   .problema-turn { grid-column: 1; }
   .vicente-photo img { max-height: 70vh; }
   .cta-clock { min-height: 420px; }
@@ -332,7 +355,8 @@ section[id] { scroll-margin-top: 72px; }
   .hero-lead { font-size: 15px; }
   .hero-foot .btn { width: 100%; }
   .glass { width: 110px; height: 170px; }
-  .hero-count { top: auto; bottom: 46%; right: var(--pad); }
+  .hero-count { top: auto; bottom: 44%; right: var(--pad); gap: 10px; }
+  .hc-label { max-width: 14em; padding: 8px 10px; background: rgba(0, 0, 0, .78); font-size: 13px; }
   .method-steps { grid-template-columns: 1fr; gap: 28px; }
   .stat-inner { grid-template-columns: 1fr; }
   .plans { grid-template-columns: 1fr; }
@@ -340,6 +364,10 @@ section[id] { scroll-margin-top: 72px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+  .marquee-view { width: auto; flex-wrap: wrap; padding: 0 var(--pad); }
+  .marquee-track[aria-hidden] { display: none; }
+  .marquee-track { flex-wrap: wrap; row-gap: 12px; }
   html { scroll-behavior: auto; }
   .hero { height: auto; }
   .hero-stage { position: relative; }
@@ -347,3 +375,5 @@ section[id] { scroll-margin-top: 72px; }
   *, *::before, *::after { transition-duration: .01ms !important; transition-delay: 0s !important; }
   .js [data-rise], .js img[data-zoom] { opacity: 1; transform: none; }
 }
+
+.pour-ml { display: block; white-space: nowrap; }

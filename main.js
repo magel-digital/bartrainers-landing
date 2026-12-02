@@ -37,7 +37,7 @@
     if (Math.abs(p - lastP) < 0.001) return;
     lastP = p;
     film.style.clipPath = shape(p);
-    film.style.setProperty('--veil', (0.08 + 0.32 * p).toFixed(3));
+    film.style.setProperty('--veil', (0.12 + 0.43 * p).toFixed(3));
     const out = clamp(p / 0.55);
     if (wordA) { wordA.style.transform = `translateX(${(-out * 12).toFixed(2)}vw)`; wordA.style.opacity = (1 - out).toFixed(3); }
     if (wordB) { wordB.style.transform = `translateX(${(out * 12).toFixed(2)}vw)`; wordB.style.opacity = (1 - out).toFixed(3); }
@@ -51,11 +51,11 @@
   /* Película: planos que se funden uno en otro, sin cortes secos. */
   const clips = [...document.querySelectorAll('.hero-film .clip')];
   let cur = -1, timer = 0, filmVisible = true;
-  const durOf = c => c.classList.contains('clip-school') ? 6500 : 2600;
+  const durOf = c => +c.dataset.dur || (c.classList.contains('clip-school') ? 6500 : 2600);
   const show = n => {
     const next = clips[n];
     if (!next) return;
-    try { next.currentTime = next.classList.contains('clip-school') ? 0 : 0.3; } catch {}
+    try { next.currentTime = next.classList.contains('clip-school') || next.dataset.dur ? 0 : 0.3; } catch {}
     next.play().catch(() => {});
     next.classList.add('on');
     const prev = clips[cur];
@@ -79,9 +79,10 @@
       show(0);
       if ('IntersectionObserver' in window) {
         new IntersectionObserver(([en]) => {
+          const was = filmVisible;
           filmVisible = en.isIntersecting;
           if (!filmVisible) { clearTimeout(timer); clips.forEach(c => c.pause()); }
-          else { clips[cur]?.play().catch(() => {}); clearTimeout(timer); timer = setTimeout(advance, 1500); }
+          else if (!was) { clips[cur]?.play().catch(() => {}); clearTimeout(timer); timer = setTimeout(advance, 1500); } // solo al volver, no al cargar
         }).observe(hero);
       }
     }
@@ -90,19 +91,36 @@
   /* Titular: entra al cargar (y por seguridad a los 1,2 s aunque no lleguen fotogramas). */
   let started = false;
   // El reloj gira (entrada de la película) y, al terminar el giro, empiezan tus 60 horas.
-  const hcOut = document.querySelector('.hc-time');
-  const two = n => String(n).padStart(2, '0');
-  const countdown = () => {
-    if (!hcOut) return;
-    const t0 = performance.now(), TOTAL = 60 * 3600;
-    const tick = () => {
-      const left = Math.max(0, TOTAL - Math.floor((performance.now() - t0) / 1000));
-      const v = two(Math.floor(left / 3600)) + ':' + two(Math.floor(left / 60) % 60) + ':' + two(left % 60);
-      if (hcOut.textContent !== v) hcOut.textContent = v;
+  const hg = document.querySelector('.hg');
+  const DRAIN = 40000, FLIP = 1300; // la arena tarda 40 s en caer; el giro, 1,3 s
+  const sandglass = () => {
+    if (!hg) return;
+    if (reduce) { hg.style.setProperty('--rot', '0deg'); hg.style.setProperty('--p', '.35'); return; }
+    // Llega boca abajo (la arena de la vuelta anterior abajo), gira y la arena cae. Como el reloj es simétrico,
+    // al acabar cada giro se endereza sin transición con la arena arriba: se ve igual y la arena siempre cae hacia abajo.
+    let rot = 180, p = 0, last = 0, running = false;
+    hg.style.setProperty('--rot', '180deg'); hg.style.setProperty('--p', '0');
+    const turn = () => {
+      running = false; hg.classList.remove('run-down');
+      rot += 180; hg.style.setProperty('--rot', rot + 'deg');
+      setTimeout(() => {
+        hg.style.transition = 'none';
+        rot = 0; p = 0;
+        hg.style.setProperty('--rot', '0deg'); hg.style.setProperty('--p', '0');
+        void hg.getBoundingClientRect(); hg.style.transition = '';
+        running = true; last = performance.now(); hg.classList.add('run-down'); requestAnimationFrame(step);
+      }, FLIP);
     };
-    tick(); setInterval(tick, 250);
+    const step = now => {
+      if (!running) return;
+      p = Math.min(1, p + Math.min(now - last, 100) / DRAIN); last = now;
+      hg.style.setProperty('--p', p.toFixed(4));
+      if (p >= 1) { hg.classList.remove('run-down'); setTimeout(turn, 900); return; }
+      requestAnimationFrame(step);
+    };
+    turn();
   };
-  const go = () => { if (started) return; started = true; hero?.classList.add('ready'); setTimeout(countdown, reduce ? 0 : 1500); };
+  const go = () => { if (started) return; started = true; hero?.classList.add('ready'); setTimeout(sandglass, reduce ? 0 : 1200); };
 
   requestAnimationFrame(() => requestAnimationFrame(go));
   setTimeout(go, 1200);
@@ -112,7 +130,9 @@
     ['.problema', ['.h2', '.problema-list li', '.problema-turn']],
     ['.reto', ['.h2', '.lead', '.pour-best', '.pour-pair', '.pour-btns']],
     ['.method', ['.h2', '.lead', '.method-figure', '.pillars li', '.ritmo']],
-    ['.vicente', ['.quote', '.h3', '.body', '.bars li']],
+    ['.vicente', ['.quote', '.h3', '.body']],
+    ['.app-sec', ['.h2', '.lead', '.app-list li']],
+    ['.marquee', ['.marquee-title', '.marquee-view']],
     ['.plan3', ['.h2', '.plan3-list li', '.btn']],
     ['.pricing', ['.pricing-title', '.plan']],
     ['.empresas', ['.h2', '.lead', '.empresas-list li', '.btn']],
@@ -144,9 +164,10 @@
   const verdictOut = document.querySelector('.pour-verdict');
   const bestOut = document.getElementById('pour-best');
   const retoCta = document.querySelector('.reto-cta');
-  const TARGET = 30, CAPACITY = 60, RATE = 22; // ml por segundo, como un pourer de velocidad
+  const TARGETS = [30, 45], CAPACITY = 75, RATE = 22; // medidas distintas en cada mano; ml por segundo, como un pourer de velocidad
+  sides.forEach((s, i) => { const t = s.glass.querySelector('.target'); if (t) t.style.bottom = `${TARGETS[i] / CAPACITY * 100}%`; });
   let roundDone = true, pourRaf = 0, finT = 0, tries = 0, best = null, lastScore = '';
-  try { const v = localStorage.getItem('bt-pour2-best'); if (v !== null && isFinite(+v)) best = +v; } catch {}
+  try { const v = localStorage.getItem('bt-pour3045-best'); if (v !== null && isFinite(+v)) best = +v; } catch {}
   const fmt = n => n.toFixed(1).replace('.', ',');
   const showBest = () => { if (best !== null) bestOut.textContent = `Tu mejor marca a dos manos: ${fmt(best)} ml de error de media` + (tries ? ` · ${tries} ${tries === 1 ? 'intento' : 'intentos'} hoy` : ''); };
 
@@ -197,15 +218,15 @@
     if (!poured.length) { verdictOut.textContent = 'Mantén pulsado mientras sirves.'; return; }
     roundDone = true; tries++;
     poured.forEach(s => s.glass.classList.add('show'));
-    const err = poured.reduce((a, s) => a + Math.abs(s.ml - TARGET), 0) / poured.length;
+    const err = poured.reduce((a, s) => a + Math.abs(s.ml - TARGETS[sides.indexOf(s)]), 0) / poured.length;
     if (poured.length < sides.length) {
       verdictOut.textContent = err <= 2 ? 'Bien con una. Ahora prueba con las dos a la vez.' : 'Ahora prueba con las dos botellas a la vez.';
     } else {
       verdictOut.textContent = err <= 1.5 ? 'Clavado en los dos. Tienes mano de barra.'
         : err <= 4 ? 'Cerca. Con método, eso se clava.'
         : 'Se te ha ido. Para eso está la escuela.';
-      if (best === null || err < best) { best = err; try { localStorage.setItem('bt-pour2-best', String(err)); } catch {} }
-      lastScore = `Reto a dos manos: ${sides.map(s => fmt(s.ml) + ' ml').join(' y ')}`;
+      if (best === null || err < best) { best = err; try { localStorage.setItem('bt-pour3045-best', String(err)); } catch {} }
+      lastScore = `Reto a dos manos: ${sides.map((s, i) => `${fmt(s.ml)} de ${TARGETS[i]} ml`).join(' y ')}`;
     }
     showBest();
     if (retoCta) retoCta.hidden = false;
