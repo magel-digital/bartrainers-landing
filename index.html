@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bartrainers · Escuela de coctelería en Barcelona</title>
+<meta name="description" content="El gimnasio de la coctelería en Barcelona. Tu propia barra, tu ritmo y tu fecha de inicio. Reserva tu clase de prueba gratis.">
+<meta name="theme-color" content="#c9a35a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@900&family=Red+Hat+Text:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js');setTimeout(function(){var h=document.querySelector('.hero');if(h)h.classList.add('ready')},1500)</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<header class="nav">
+  <a class="wordmark" href="#top" aria-label="Bartrainers, inicio">Bartrainers</a>
+  <nav aria-label="Principal">
+    <a href="#reto">Reto</a>
+    <a href="#metodo">Método</a>
+    <a href="#cursos">Cursos</a>
+    <a class="btn btn-volt nav-cta" href="#prueba">Clase gratis</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- 1. HERO: el gimnasio de la coctelería -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero-field">
+    <h1 id="hero-title" class="hero-title">
+      <span class="line"><span>Entrena</span></span>
+      <span class="line"><span>la barra</span></span>
+    </h1>
+  </div>
+  <div class="hero-band">
+    <p class="hero-lead">Escuela de coctelería en Gràcia, Barcelona. Tu propia barra, tu ritmo y el día de inicio que tú elijas.</p>
+    <a class="btn btn-volt btn-big" href="#prueba">Reserva tu clase de prueba gratis</a>
+  </div>
+  <figure class="hero-arch" aria-label="Alumnos entrenando en la escuela Bartrainers">
+    <div class="arch-inner">
+      <video class="arch-video" muted loop playsinline preload="metadata"
+        poster="https://bartrainers.es/wp-content/uploads/2026/11/escuela-cocteleria-bartrainers-hero.webp">
+        <source src="https://bartrainers.es/wp-content/uploads/2026/11/escuela-cocteleria-bartrainers-hero.mp4" type="video/mp4">
+      </video>
+      <div class="cuts" aria-hidden="true">
+        <img src="https://bartrainers.es/wp-content/uploads/2026/10/curso-cocteleria-barman-coctelera-683x1024.webp" alt="" width="683" height="1024">
+        <img src="https://bartrainers.es/wp-content/uploads/2026/10/jigger-precision-curso-cocteleria-683x1024.webp" alt="" width="683" height="1024">
+        <img src="https://bartrainers.es/wp-content/uploads/2026/10/curso-cocteleria-principiante-683x1024.webp" alt="" width="683" height="1024">
+        <img src="https://bartrainers.es/wp-content/uploads/2026/10/curso-cocteleria-barman-avanzado-683x1024.webp" alt="" width="683" height="1024">
+        <img src="https://bartrainers.es/wp-content/uploads/2026/10/alumnos-curso-bartender-practica-barra-683x1024.webp" alt="" width="683" height="1024">
+        <img src="https://bartrainers.es/wp-content/uploads/2026/10/bartender-escuela-cocteleria-bartrainers-barcelona-683x1024.webp" alt="" width="683" height="1024">
+      </div>
+    </div>
+  </figure>
+</section>
+
+<!-- 2. SHOWCASE + LO VIVO: reto de free pour -->
+<section class="showcase" id="reto" aria-labelledby="reto-title">
+  <img class="showcase-bg" src="https://bartrainers.es/wp-content/uploads/2026/10/escuela-cocteleria-vicente-paulos-online.webp"
+       alt="Bartender sirviendo una botella en una coctelera en la escuela Bartrainers" width="1365" height="2048" loading="lazy">
+  <div class="pour-card">
+    <h2 id="reto-title" class="card-title">Reto free pour</h2>
+    <p class="card-line">Sirve 30 ml a ojo, sin medidor.</p>
+    <p class="card-line card-fact">Mantén pulsado y suelta cuando creas que llegas.</p>
+    <div class="pour-stage">
+      <div class="glass" aria-hidden="true">
+        <div class="liquid"></div>
+        <div class="target"></div>
+      </div>
+      <output class="pour-read" id="pour-read" aria-live="polite">
+        <span class="pour-ml">— ml</span>
+        <span class="pour-verdict">Tu turno.</span>
+      </output>
+    </div>
+    <button class="btn btn-volt btn-block pour-btn" id="pour-btn" type="button">Mantén para servir</button>
+    <p class="pour-best" id="pour-best">En clase se entrena hasta que sale solo.</p>
+    <noscript><p class="card-line">El reto necesita JavaScript. En la clase de prueba lo haces con una botella de verdad.</p></noscript>
+  </div>
+</section>
+
+<!-- 3. MÉTODO: muchos movimientos en uno -->
+<section class="method" id="metodo" aria-labelledby="metodo-title">
+  <div class="method-head">
+    <h2 id="metodo-title" class="h-section">Muévete menos</h2>
+    <p class="body">El Sistema Bartrainers ordena tu estación y tus gestos: economía de movimiento, ergonomía y repetición. Avanzas por objetivos, no por horas: no pasas al siguiente ejercicio hasta que dominas el anterior.</p>
+  </div>
+  <div class="method-figure">
+    <svg class="method-svg" id="method-svg" role="img" aria-label="Muchos movimientos sueltos se ordenan en una sola línea y salen como filas precisas"></svg>
+  </div>
+  <ol class="method-steps">
+    <li><strong>Caos</strong><span>El primer día: botellas en cualquier sitio, diez gestos para un cóctel.</span></li>
+    <li><strong>Método</strong><span>Tu barra a medida, cada cosa en su sitio y cada gesto contado.</span></li>
+    <li><strong>Reflejo</strong><span>Rápido, preciso y elegante, sin pensar y sin lesiones.</span></li>
+  </ol>
+  <blockquote class="quote">
+    <p>«El secreto no está en moverse más, sino en moverse menos y mejor.»</p>
+    <footer>Vicente Paulos, creador del método</footer>
+  </blockquote>
+</section>
+
+<!-- 4. CIFRA: 60 horas -->
+<section class="stat" aria-labelledby="stat-title">
+  <h2 id="stat-title" class="stat-claim">Sesenta horas en tu barra</h2>
+  <div class="stat-bottom">
+    <p class="stat-figure"><span>60</span><sup>h</sup></p>
+    <p class="stat-caption">Cada curso son 60 horas, 3 al día de lunes a viernes, detrás de una estación de coctelería solo para ti. Empiezas el día que elijas.</p>
+  </div>
+</section>
+
+<!-- 5. PRUEBA: las barras que firma Vicente -->
+<section class="proof" aria-labelledby="proof-title">
+  <div class="proof-card">
+    <h2 id="proof-title" class="proof-title">Barras que firma Vicente</h2>
+    <img class="proof-photo" src="https://bartrainers.es/wp-content/uploads/2026/10/estacion-cocteleria-acero-inoxidable-barquitecto-683x1024.webp"
+         alt="Estación de coctelería en acero inoxidable diseñada por Vicente Paulos" width="683" height="1024" loading="lazy">
+    <p class="proof-names">Paradiso&nbsp;· El&nbsp;Doble Cocktail Bar&nbsp;· Solange&nbsp;· Boutique&nbsp;Bar&nbsp;· Niño&nbsp;Viejo&nbsp;· Alegra&nbsp;Barcelona&nbsp;· Parodia&nbsp;· Hotel&nbsp;Heart&nbsp;Ibiza</p>
+    <p class="proof-note">Más de 40 barras diseñadas. Entrenador de los campeones de Europa de World Class 2015, profesor del Bar Master de la Cámara de Comercio de Madrid y del CETT de Barcelona, y creador de ShakeAttack.</p><!-- taste-skill-ignore: World Class es el nombre de la competición -->
+  </div>
+</section>
+
+<!-- 6. CURSOS: dos planes, dos campos -->
+<section class="pricing" id="cursos" aria-label="Cursos y precios">
+  <article class="plan plan-main">
+    <h2 class="plan-name">Inicial</h2>
+    <p class="plan-for">Para empezar desde cero y trabajar detrás de una barra.</p>
+    <p class="plan-incl">60 horas en tu propia estación. Técnica, free pour, cócteles internacionales y trabajo contra reloj. Bolsa de trabajo y vídeo currículum al terminar.</p>
+    <div class="plan-foot">
+      <div><p class="plan-price">690&nbsp;€</p><p class="plan-from">Precio desde, por curso.</p></div>
+      <a class="btn btn-ink" href="#prueba">Prueba gratis</a>
+    </div>
+  </article>
+  <article class="plan plan-alt">
+    <h2 class="plan-name">Avanzado</h2>
+    <p class="plan-for">Para quien ya trabaja y quiere velocidad.</p>
+    <p class="plan-incl">60 horas de entrenamiento: multitarea, precisión y servicio bajo presión. Sin grupos de fechas fijas: empiezas cuando quieras.</p>
+    <div class="plan-foot">
+      <div><p class="plan-price">790&nbsp;€</p><p class="plan-from">Precio desde, por curso.</p></div>
+      <a class="btn btn-volt" href="#prueba">Prueba gratis</a>
+    </div>
+  </article>
+</section>
+
+<!-- 7. PREGUNTAS: fichas de cajón -->
+<section class="faq" aria-labelledby="faq-title">
+  <h2 id="faq-title" class="h-section faq-title">Lo que nos preguntan</h2>
+  <div class="drawer">
+    <details class="tabcard" open name="faq">
+      <summary><span class="tab">Experiencia</span><span class="q">¿Necesito haber trabajado en barra?</span></summary>
+      <p>No. El curso inicial empieza desde cero. El avanzado es para quien ya trabaja y quiere ganar velocidad y precisión.</p>
+    </details>
+    <details class="tabcard" name="faq">
+      <summary><span class="tab">Inicio</span><span class="q">¿Cuándo empiezo?</span></summary>
+      <p>El día que elijas. No hay grupos ni fechas fijas: cada alumno tiene su barra y su plan de ejercicios.</p>
+    </details>
+    <details class="tabcard" name="faq">
+      <summary><span class="tab">Intensivo</span><span class="q">¿Puedo hacerlo más rápido?</span></summary>
+      <p>Sí. Haciendo 3 horas diarias, cada curso se completa en dos o tres semanas.</p>
+    </details>
+    <details class="tabcard" name="faq">
+      <summary><span class="tab">Trabajo</span><span class="q">¿Y cuando termino?</span></summary>
+      <p>Entras en la bolsa de trabajo de Bartrainers, nacional e internacional, y puedes grabar un vídeo currículum en la escuela.</p>
+    </details>
+    <details class="tabcard" name="faq">
+      <summary><span class="tab">Prueba</span><span class="q">¿Cómo es la clase gratis?</span></summary>
+      <p>Vienes a la escuela, te pones detrás de una barra y entrenas con un profesor. Sin compromiso.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 8. LLAMADA: la tarjeta de respuesta -->
+<section class="cta" id="prueba" aria-labelledby="cta-title">
+  <p class="cta-text">Ven a Carrer de la Virtut, 12, ponte detrás de una barra y prueba el método. Si no te engancha, no pasa nada.</p>
+  <div class="reply-card">
+    <h2 id="cta-title" class="reply-title">Clase de prueba gratis</h2>
+    <p class="reply-line">Déjanos tu nombre y el día que te viene. Te respondemos por WhatsApp.</p>
+    <form class="reply-form" id="reply-form" action="https://wa.me/34602669535" method="get" target="_blank">
+      <label>Nombre<input id="f-name" type="text" autocomplete="given-name" required maxlength="60"></label>
+      <label>Día que te viene<input id="f-day" type="date"></label>
+      <input type="hidden" name="text" id="f-text" value="Hola Bartrainers, quiero reservar una clase de prueba gratis.">
+      <button class="btn btn-ink btn-block btn-bar" type="submit">Pedir mi clase por WhatsApp</button>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="blocks" aria-label="Bartrainers">
+    <span>B</span><span>A</span><span>R</span><span>T</span><span>R</span><span>A</span><span>I</span><span>N</span><span>E</span><span>R</span><span>S</span>
+  </div>
+  <div class="foot-grid">
+    <ul>
+      <li><a href="#reto">Reto free pour</a></li>
+      <li><a href="#metodo">El método</a></li>
+      <li><a href="#cursos">Cursos</a></li>
+    </ul>
+    <ul>
+      <li><a href="https://www.instagram.com/bartrainersok">Instagram</a></li>
+      <li><a href="https://www.youtube.com/channel/UCVq2Cdi0vMRSHsj0AECREvA">YouTube</a></li>
+      <li><a href="mailto:hola@bartrainers.es">hola@bartrainers.es</a></li>
+    </ul>
+    <address>
+      Carrer de la Virtut, 12<br>08012 Barcelona (Gràcia)<br>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Bartrainers%20Carrer%20de%20la%20Virtut%2012%20Barcelona">Cómo llegar</a>
+    </address>
+    <p class="foot-tel"><a href="tel:+34602669535">+34 602 669 535</a><br>Lunes a viernes</p>
+  </div>
+  <div class="foot-last">
+    <p>© 2026 Bartrainers. Desde 2009.</p>
+    <a class="btn btn-volt btn-small" href="https://wa.me/34602669535">WhatsApp</a>
+  </div>
+</footer>
+
+<script src="main.js" defer></script>
+</body>
+</html>
